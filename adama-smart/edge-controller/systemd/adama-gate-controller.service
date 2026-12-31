@@ -1,0 +1,16 @@
+[Unit]
+Description=Adama Smart Station Industrial Gate Edge Controller
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=adama-gate
+WorkingDirectory=/opt/adama-gate-controller
+EnvironmentFile=/opt/adama-gate-controller/.env
+ExecStart=/opt/adama-gate-controller/.venv/bin/python -m edge_controller.main
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

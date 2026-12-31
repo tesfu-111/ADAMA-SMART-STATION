@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: adama-smart-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${PGDATABASE:-adama_smart_station}
+      POSTGRES_USER: ${PGUSER:-adama_admin}
+      POSTGRES_PASSWORD: ${PGPASSWORD:-CHANGE_ME_DB_PASSWORD}
+    ports:
+      - "${PGPORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+      - ./database/002_rls_policies.sql:/docker-entrypoint-initdb.d/002_rls_policies.sql:ro
+      - ./database/003_automatic_gate_access_control.sql:/docker-entrypoint-initdb.d/003_automatic_gate_access_control.sql:ro
+
+volumes:
+  postgres_data:
