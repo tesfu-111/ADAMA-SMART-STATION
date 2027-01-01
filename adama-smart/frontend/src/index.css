@@ -87,8 +87,8 @@
     left: 24px !important;
     top: 24px !important;
     width: calc(100% - 48px) !important;
-    max-width: 540px !important;
+    max-width: 720px !important;
     box-shadow: none !important;
-    border: 2px solid #065F46 !important;
+    border: 2px solid #CBD5E1 !important;
   }
 }

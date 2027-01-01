@@ -1,4 +1,4 @@
-import { ArrowRight, Bus, Radar, Search, X } from 'lucide-react';
+import { ArrowRight, Radar, Search, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import React, { useMemo, useState } from 'react';
 import { Button, Input } from '@/components/ui';
@@ -281,14 +281,6 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   </button>
                 )}
               </div>
-              <Button
-                size="lg"
-                type="submit"
-                className="shrink-0"
-              >
-                <Bus className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Check Cars</span>
-              </Button>
             </form>
 
             {/* Instant Live Answer for Typed Destination */}

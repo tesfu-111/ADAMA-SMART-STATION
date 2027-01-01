@@ -1,7 +1,5 @@
 import QRCode from 'qrcode';
-import type { LanguageCode, StationSettings } from '../types';
 import type { GateVehicleSummary } from './api';
-import { formatVehicleTypeAndLevel } from './vehicleLevels';
 
 const CARD_WIDTH = 960;
 const CARD_HEIGHT = 560;
@@ -29,8 +27,7 @@ function drawRoundedRect(
 
 export async function renderVehicleQrCardCanvas(
   vehicle: GateVehicleSummary,
-  agencyName = 'Adama City Transport Agency',
-  options?: { settings?: Partial<StationSettings>; language?: LanguageCode }
+  agencyName = 'Adama City Transport Agency'
 ): Promise<HTMLCanvasElement> {
   const token = vehicle.qrToken || vehicle.qrPayload || vehicle.vehicleCode || vehicle.id;
   const qrCanvas = document.createElement('canvas');
@@ -53,58 +50,63 @@ export async function renderVehicleQrCardCanvas(
 
   // Subtle outer border
   ctx.strokeStyle = '#CBD5E1';
-  ctx.lineWidth = 3;
-  drawRoundedRect(ctx, 12, 12, CARD_WIDTH - 24, CARD_HEIGHT - 24, 18);
+  ctx.lineWidth = 2.5;
+  drawRoundedRect(ctx, 12, 12, CARD_WIDTH - 24, CARD_HEIGHT - 24, 20);
   ctx.stroke();
 
   // Header band
   ctx.save();
-  drawRoundedRect(ctx, 12, 12, CARD_WIDTH - 24, 96, 18);
+  drawRoundedRect(ctx, 12, 12, CARD_WIDTH - 24, 98, 20);
   ctx.clip();
   ctx.fillStyle = '#065F46';
-  ctx.fillRect(12, 12, CARD_WIDTH - 24, 96);
+  ctx.fillRect(12, 12, CARD_WIDTH - 24, 98);
   ctx.restore();
   // Square off bottom corners of header
   ctx.fillStyle = '#065F46';
-  ctx.fillRect(12, 76, CARD_WIDTH - 24, 32);
+  ctx.fillRect(12, 78, CARD_WIDTH - 24, 32);
 
   // Header text
   ctx.fillStyle = '#ECFDF5';
-  ctx.font = 'bold 16px system-ui, -apple-system, sans-serif';
-  ctx.fillText(`ADAMA SMART STATION · ${agencyName.toUpperCase()}`, 42, 46);
+  ctx.font = 'bold 15px system-ui, -apple-system, sans-serif';
+  ctx.fillText('ADAMA SMART STATION · ETHIOPIA', 42, 46);
 
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = 'bold 28px system-ui, -apple-system, sans-serif';
+  ctx.font = '800 27px system-ui, -apple-system, sans-serif';
   ctx.fillText('PERMANENT VEHICLE GATE QR ID CARD', 42, 82);
 
   // Version & verification badge on top-right
-  ctx.fillStyle = '#047857';
-  drawRoundedRect(ctx, CARD_WIDTH - 220, 32, 180, 52, 10);
+  ctx.fillStyle = '#0E7456';
+  drawRoundedRect(ctx, CARD_WIDTH - 224, 32, 182, 54, 10);
   ctx.fill();
   ctx.strokeStyle = '#A7F3D0';
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = 'bold 18px monospace';
+  ctx.font = 'bold 17px ui-monospace, SFMono-Regular, Menlo, monospace';
   ctx.textAlign = 'center';
-  ctx.fillText(`QR PASS v${vehicle.qrVersion || 1}`, CARD_WIDTH - 130, 64);
+  ctx.fillText(`QR PASS v${vehicle.qrVersion || 1}`, CARD_WIDTH - 133, 65);
   ctx.textAlign = 'left';
 
   // QR Container on left
   ctx.fillStyle = '#F8FAFC';
-  drawRoundedRect(ctx, 42, 136, 336, 360, 14);
+  drawRoundedRect(ctx, 42, 136, 336, 362, 16);
   ctx.fill();
   ctx.strokeStyle = '#E2E8F0';
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 1.5;
   ctx.stroke();
+
+  // Crisp white square behind the QR code
+  ctx.fillStyle = '#FFFFFF';
+  drawRoundedRect(ctx, 60, 152, 300, 300, 8);
+  ctx.fill();
 
   ctx.drawImage(qrCanvas, 60, 152, 300, 300);
 
   ctx.fillStyle = '#475569';
-  ctx.font = 'bold 13px monospace';
+  ctx.font = 'bold 13px ui-monospace, SFMono-Regular, Menlo, monospace';
   ctx.textAlign = 'center';
   const tokenPreview = token.length > 26 ? `${token.slice(0, 14)}...${token.slice(-8)}` : token;
-  ctx.fillText(tokenPreview, 210, 476);
+  ctx.fillText(tokenPreview, 210, 478);
   ctx.textAlign = 'left';
 
   // Vehicle Details on right
@@ -112,11 +114,11 @@ export async function renderVehicleQrCardCanvas(
   ctx.fillStyle = '#0F172A';
   ctx.font = 'bold 13px system-ui, -apple-system, sans-serif';
   ctx.fillText('PLATE NUMBER', rightX, 158);
-  ctx.font = 'bold 38px monospace';
+  ctx.font = 'bold 38px ui-monospace, SFMono-Regular, Menlo, monospace';
   ctx.fillText(vehicle.registrationNumber, rightX, 198);
 
   ctx.fillStyle = '#065F46';
-  ctx.font = 'bold 22px monospace';
+  ctx.font = 'bold 21px ui-monospace, SFMono-Regular, Menlo, monospace';
   ctx.fillText(vehicle.vehicleCode || vehicle.id, rightX, 232);
 
   // Divider
@@ -127,7 +129,7 @@ export async function renderVehicleQrCardCanvas(
   ctx.lineTo(CARD_WIDTH - 42, 252);
   ctx.stroke();
 
-  const drawField = (label: string, value: string, x: number, y: number, maxWidth = 480) => {
+  const drawField = (label: string, value: string, x: number, y: number, maxWidth = 496) => {
     ctx.fillStyle = '#64748B';
     ctx.font = 'bold 12px system-ui, -apple-system, sans-serif';
     ctx.fillText(label.toUpperCase(), x, y);
@@ -140,8 +142,8 @@ export async function renderVehicleQrCardCanvas(
   drawField('Assigned Route', vehicle.assignedRouteName || `Adama → ${vehicle.destination || '—'}`, rightX, 282);
   drawField('Transport Operator', vehicle.companyName || 'Registered Operator', rightX, 342);
   drawField(
-    'Vehicle Type & Level',
-    `${formatVehicleTypeAndLevel(vehicle.vehicleType, vehicle.vehicleLevel, options?.settings, options?.language || 'en')} · ${vehicle.model} (${vehicle.capacity} seats)`,
+    'Vehicle Spec & Capacity',
+    `${vehicle.vehicleType}${vehicle.vehicleType === 'Minibus' && vehicle.vehicleLevel ? ` (Level ${vehicle.vehicleLevel})` : ''} · ${vehicle.model} (${vehicle.capacity} seats)`,
     rightX,
     402
   );
@@ -154,10 +156,10 @@ export async function renderVehicleQrCardCanvas(
 
   // Footer
   ctx.fillStyle = '#64748B';
-  ctx.font = '12px system-ui, -apple-system, sans-serif';
+  ctx.font = '12.5px system-ui, -apple-system, sans-serif';
   const issuedDate = (vehicle.qrIssuedAt || vehicle.createdAt || new Date().toISOString()).slice(0, 10);
   ctx.fillText(
-    `Issued: ${issuedDate} by ${agencyName}  ·  Permanent vehicle ID card for Entry & Exit Gate scanning.`,
+    `Issued: ${issuedDate} · Permanent vehicle identification card for Entry & Exit Gate scanning. Do not duplicate.`,
     42,
     528
   );
@@ -167,10 +169,9 @@ export async function renderVehicleQrCardCanvas(
 
 export async function downloadVehicleQrCardPng(
   vehicle: GateVehicleSummary,
-  agencyName = 'Adama City Transport Agency',
-  options?: { settings?: Partial<StationSettings>; language?: LanguageCode }
+  agencyName = 'Adama City Transport Agency'
 ): Promise<void> {
-  const canvas = await renderVehicleQrCardCanvas(vehicle, agencyName, options);
+  const canvas = await renderVehicleQrCardCanvas(vehicle, agencyName);
   const url = canvas.toDataURL('image/png');
   const a = document.createElement('a');
   a.href = url;
@@ -248,10 +249,9 @@ function buildSingleImagePdf(jpegBytes: Uint8Array, imgWidth: number, imgHeight:
 
 export async function downloadVehicleQrCardPdf(
   vehicle: GateVehicleSummary,
-  agencyName = 'Adama City Transport Agency',
-  options?: { settings?: Partial<StationSettings>; language?: LanguageCode }
+  agencyName = 'Adama City Transport Agency'
 ): Promise<void> {
-  const canvas = await renderVehicleQrCardCanvas(vehicle, agencyName, options);
+  const canvas = await renderVehicleQrCardCanvas(vehicle, agencyName);
   const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.94);
   const base64 = jpegDataUrl.split(',')[1] || '';
   const binary = atob(base64);
