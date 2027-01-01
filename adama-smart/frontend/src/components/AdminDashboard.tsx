@@ -136,8 +136,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, token, t, 
   const [footerFormError, setFooterFormError] = useState<string | null>(null);
 
   useEffect(() => {
-    setTourismUrlInput(data?.settings.oromiaTourismUrl || '');
-  }, [data?.settings.oromiaTourismUrl]);
+  setTourismUrlInput(data?.settings?.oromiaTourismUrl || '');
+  }, [data?.settings?.oromiaTourismUrl]);
 
   useEffect(() => {
     if (!data?.settings) return;

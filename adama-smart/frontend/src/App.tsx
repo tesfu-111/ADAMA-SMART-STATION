@@ -156,7 +156,7 @@ export default function App() {
       : 'Visit Oromia';
 
   const safeOromiaTourismUrl = useMemo(() => {
-    const raw = (station?.settings.oromiaTourismUrl || '').trim();
+   const raw = (station?.settings?.oromiaTourismUrl || '').trim();
     if (!raw) return null;
     try {
       const parsed = new URL(raw);
@@ -164,7 +164,7 @@ export default function App() {
     } catch {
       return null;
     }
-  }, [station?.settings.oromiaTourismUrl]);
+  }, [station?.settings?.oromiaTourismUrl]);
 
   const openCityMenu = useCallback(() => {
     if (cityHoverCloseTimerRef.current !== null) {
