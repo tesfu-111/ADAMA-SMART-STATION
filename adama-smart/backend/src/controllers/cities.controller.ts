@@ -11,13 +11,75 @@ import {
   detectImageExtensionByMagicBytes,
   formatMayorSummary,
   hasMayorChanged,
+  isSafePhotoUrl,
   toCitySlug,
   validateCityPayload,
   validateCityRoutePayload,
   validateMayorPayload,
 } from '../services/cities.service';
+import type { StationDatabase } from '../types/database';
+import type { CityPhoto } from '../types/models';
+
+const CITY_MEDIA_URL_PATTERN = /^\/api\/public\/city-media\/([a-z0-9-]+\.(?:jpg|png|webp))$/i;
+
+function setNoStoreHeaders(res: Response) {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+}
+
+function collectCityMediaUrls(city: {
+  photos?: Array<{ url?: string }>;
+  mayor?: { photoUrl?: string };
+  mayorHistory?: Array<{ photoUrl?: string }>;
+}): string[] {
+  const urls: string[] = [];
+  for (const photo of city.photos || []) {
+    if (photo?.url) urls.push(photo.url);
+  }
+  if (city.mayor?.photoUrl) urls.push(city.mayor.photoUrl);
+  for (const prev of city.mayorHistory || []) {
+    if (prev?.photoUrl) urls.push(prev.photoUrl);
+  }
+  return urls;
+}
+
+function isMediaUrlStillReferenced(db: StationDatabase, targetUrl: string): boolean {
+  const normalized = targetUrl.trim();
+  if (!normalized) return false;
+  for (const city of db.cities || []) {
+    if (collectCityMediaUrls(city).some((u) => u.trim() === normalized)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function deleteCityMediaFileIfUnused(db: StationDatabase, rawUrl?: string): boolean {
+  if (!rawUrl || typeof rawUrl !== 'string') return false;
+  const trimmed = rawUrl.trim();
+  const match = CITY_MEDIA_URL_PATTERN.exec(trimmed);
+  if (!match) return false;
+  if (isMediaUrlStillReferenced(db, trimmed)) return false;
+
+  const baseDir = path.resolve(CITY_MEDIA_DIR);
+  const safeName = path.basename(match[1]);
+  const targetPath = path.resolve(baseDir, safeName);
+  if (!targetPath.startsWith(baseDir + path.sep)) return false;
+
+  try {
+    if (fs.existsSync(targetPath)) {
+      fs.unlinkSync(targetPath);
+      return true;
+    }
+  } catch {
+    // ignore unlink failure after DB update to avoid breaking request
+  }
+  return false;
+}
 
 export function listPublicCities(_req: Request, res: Response) {
+  setNoStoreHeaders(res);
   const db = getDb();
   const publishedCities = (db.cities || [])
     .filter((c) => c.status === 'Published')
@@ -35,6 +97,7 @@ export function listPublicCities(_req: Request, res: Response) {
 }
 
 export function getPublicCity(req: Request, res: Response) {
+  setNoStoreHeaders(res);
   const db = getDb();
   const slug = String(req.params.slug || '').trim().toLowerCase();
   const city = (db.cities || []).find(
@@ -68,7 +131,7 @@ export function getCityMedia(req: Request, res: Response) {
     ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
   res.setHeader('Content-Type', contentType);
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Cache-Control', 'public, max-age=86400');
+  res.setHeader('Cache-Control', 'no-cache, must-revalidate');
   res.sendFile(fullPath);
 }
 
@@ -141,7 +204,145 @@ export function uploadMayorPhoto(req: AuthedRequest, res: Response) {
   });
 }
 
+export function uploadCityPhoto(req: AuthedRequest, res: Response) {
+  const { dataUrl } = (req.body || {}) as { dataUrl?: unknown };
+  if (typeof dataUrl !== 'string') {
+    res.status(400).json({ error: 'Valid JPG, PNG, or WebP image data is required.' });
+    return;
+  }
+  const match = /^data:(image\/(?:jpeg|jpg|png|webp));base64,([A-Za-z0-9+/=\s]+)$/.exec(
+    dataUrl.trim()
+  );
+  if (!match) {
+    res.status(400).json({ error: 'Only JPG, PNG, or WebP photos are allowed.' });
+    return;
+  }
+  const buffer = Buffer.from(match[2].replace(/\s+/g, ''), 'base64');
+  const MAX_BYTES = 5 * 1024 * 1024;
+  if (buffer.length === 0 || buffer.length > MAX_BYTES) {
+    res.status(400).json({ error: 'City photo must be 5 MB or smaller.' });
+    return;
+  }
+  const detected = detectImageExtensionByMagicBytes(buffer);
+  if (!detected) {
+    res.status(400).json({
+      error: 'Uploaded file is not a valid JPG, PNG, or WebP image.',
+    });
+    return;
+  }
+  fs.mkdirSync(CITY_MEDIA_DIR, { recursive: true });
+  const filename = `city-${crypto.randomUUID()}.${detected.ext}`;
+  const baseDir = path.resolve(CITY_MEDIA_DIR);
+  const targetPath = path.resolve(baseDir, filename);
+  if (!targetPath.startsWith(baseDir + path.sep)) {
+    res.status(400).json({ error: 'Invalid target path.' });
+    return;
+  }
+  fs.writeFileSync(targetPath, buffer);
+  const actor = req.currentUser!;
+  const db = getDb();
+  appendAudit(
+    db,
+    { id: actor.id, name: actor.fullName, role: actor.role },
+    'CITY_PHOTO_UPLOADED',
+    'City',
+    filename,
+    `Uploaded city gallery photo (${detected.ext.toUpperCase()}, ${Math.round(buffer.length / 1024)} KB).`
+  );
+  saveDb(db);
+  res.status(201).json({
+    url: `/api/public/city-media/${filename}`,
+    sizeBytes: buffer.length,
+    mime: detected.mime,
+  });
+}
+
+export function addCityPhoto(req: AuthedRequest, res: Response) {
+  const db = getDb();
+  const actor = req.currentUser!;
+  const idx = (db.cities || []).findIndex((c) => c.id === req.params.id);
+  if (idx === -1) {
+    res.status(404).json({ error: 'City not found.' });
+    return;
+  }
+  const city = db.cities[idx];
+  const existingPhotos = Array.isArray(city.photos) ? [...city.photos] : [];
+  if (existingPhotos.length >= 12) {
+    res.status(400).json({ error: 'A city can have at most 12 photos.' });
+    return;
+  }
+  const body = (req.body || {}) as Record<string, unknown>;
+  const url = cleanText(body.url, 500);
+  if (!isSafePhotoUrl(url)) {
+    res.status(400).json({
+      error: 'Photo URL must be an uploaded photo (/api/public/city-media/...), /assets/ path, or https:// link.',
+    });
+    return;
+  }
+  const photo: CityPhoto = {
+    id: `ph-${crypto.randomUUID().slice(0, 8)}`,
+    url,
+    captionEn: cleanText(body.captionEn, 160),
+    captionOm: cleanText(body.captionOm, 160),
+    captionAm: cleanText(body.captionAm, 160),
+  };
+  const updated = {
+    ...city,
+    photos: [...existingPhotos, photo],
+    updatedAt: new Date().toISOString(),
+    updatedByName: actor.fullName,
+  };
+  db.cities[idx] = updated;
+  appendAudit(
+    db,
+    { id: actor.id, name: actor.fullName, role: actor.role },
+    'CITY_PHOTO_ADDED',
+    'City',
+    updated.nameEn,
+    `Added photo "${photo.captionEn || photo.url}" to ${updated.nameEn}.`
+  );
+  saveDb(db);
+  res.status(201).json({ city: updated, photo, message: 'Photo added' });
+}
+
+export function deleteCityPhoto(req: AuthedRequest, res: Response) {
+  const db = getDb();
+  const actor = req.currentUser!;
+  const idx = (db.cities || []).findIndex((c) => c.id === req.params.id);
+  if (idx === -1) {
+    res.status(404).json({ error: 'City not found.' });
+    return;
+  }
+  const city = db.cities[idx];
+  const photoId = String(req.params.photoId || '').trim();
+  const existingPhotos = Array.isArray(city.photos) ? city.photos : [];
+  const removed = existingPhotos.find((p) => p.id === photoId);
+  if (!removed) {
+    res.status(404).json({ error: 'Photo not found on this city.' });
+    return;
+  }
+  const updated = {
+    ...city,
+    photos: existingPhotos.filter((p) => p.id !== photoId),
+    updatedAt: new Date().toISOString(),
+    updatedByName: actor.fullName,
+  };
+  db.cities[idx] = updated;
+  const fileDeleted = deleteCityMediaFileIfUnused(db, removed.url);
+  appendAudit(
+    db,
+    { id: actor.id, name: actor.fullName, role: actor.role },
+    'CITY_PHOTO_DELETED',
+    'City',
+    updated.nameEn,
+    `Removed photo "${removed.captionEn || removed.url}" from ${updated.nameEn}${fileDeleted ? ' (deleted file).' : '.'}`
+  );
+  saveDb(db);
+  res.json({ city: updated, fileDeleted, message: 'Photo deleted' });
+}
+
 export function listAdminCities(_req: AuthedRequest, res: Response) {
+  setNoStoreHeaders(res);
   const db = getDb();
   const cities = [...(db.cities || [])].sort((a, b) => a.nameEn.localeCompare(b.nameEn));
   const routes = [...(db.cityRoutes || [])];
@@ -220,6 +421,7 @@ export function updateCity(req: AuthedRequest, res: Response) {
     return;
   }
   const nowIso = new Date().toISOString();
+  const previousMediaUrls = collectCityMediaUrls(existing);
   const updated = {
     ...existing,
     ...validated.data,
@@ -230,6 +432,14 @@ export function updateCity(req: AuthedRequest, res: Response) {
     updatedByName: actor.fullName,
   };
   db.cities[idx] = updated;
+
+  // Delete any uploaded city-media files that were removed and are no longer referenced
+  const nextMediaSet = new Set(collectCityMediaUrls(updated).map((u) => u.trim()));
+  for (const prevUrl of previousMediaUrls) {
+    if (!nextMediaSet.has(prevUrl.trim())) {
+      deleteCityMediaFileIfUnused(db, prevUrl);
+    }
+  }
 
   // Keep destinationCityName in sync if renamed
   if (existing.nameEn !== updated.nameEn && Array.isArray(db.cityRoutes)) {
@@ -353,8 +563,12 @@ export function deleteCity(req: AuthedRequest, res: Response) {
     });
     return;
   }
+  const removedMediaUrls = collectCityMediaUrls(city);
   db.cities.splice(idx, 1);
   db.cityRoutes = (db.cityRoutes || []).filter((r) => r.destinationCityId !== city.id);
+  for (const mediaUrl of removedMediaUrls) {
+    deleteCityMediaFileIfUnused(db, mediaUrl);
+  }
   appendAudit(
     db,
     { id: actor.id, name: actor.fullName, role: actor.role },

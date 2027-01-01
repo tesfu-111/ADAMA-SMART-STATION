@@ -1,7 +1,7 @@
 import { Check, ImageUp, Trash2, User, ZoomIn } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import { Button, Card, Checkbox, Input, Label } from '@/components/ui';
-import { apiRequest } from '@/lib/api';
+import { apiRequest, apiUrl } from '@/lib/api';
 
 interface MayorPhotoCropperProps {
   token: string;
@@ -170,11 +170,11 @@ export const MayorPhotoCropper: React.FC<MayorPhotoCropperProps> = ({
         {
           method: 'POST',
           token,
-          body: JSON.stringify({
+          body: {
             dataUrl,
             altText: cleanAlt,
             permissionConfirmed: true,
-          }),
+          },
         }
       );
       onChange({
@@ -378,7 +378,7 @@ export const MayorPhotoCropper: React.FC<MayorPhotoCropperProps> = ({
           <Card className="w-20 h-20 overflow-hidden flex items-center justify-center shrink-0">
             {currentPhotoUrl ? (
               <img
-                src={currentPhotoUrl}
+                src={currentPhotoUrl.startsWith('/api/') ? apiUrl(currentPhotoUrl) : currentPhotoUrl}
                 alt={altText || 'Current mayor portrait'}
                 className="w-full h-full object-cover"
               />

@@ -822,7 +822,7 @@ export const PassengerPortal: React.FC<PassengerPortalProps> = ({
             setFocusedStationCity(city);
             setFocusedStationRoutes([]);
             setTariffSearch(city.slug === 'adama' ? '' : city.nameEn);
-            fetch(apiUrl(`/api/public/cities/${encodeURIComponent(city.slug)}`))
+            fetch(apiUrl(`/api/public/cities/${encodeURIComponent(city.slug)}`), { cache: 'no-store' })
               .then((r) => (r.ok ? r.json() : null))
               .then((data) => {
                 if (data && Array.isArray(data.routes)) {
@@ -1049,13 +1049,11 @@ export const PassengerPortal: React.FC<PassengerPortalProps> = ({
                 <h2 className="text-lg font-bold text-slate-900">{t.languageLabel}</h2>
                 <MapPin className="w-4 h-4 text-[#065F46]" />
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {[
                   { code: 'en', label: 'English' },
                   { code: 'om', label: 'Afaan Oromoo' },
                   { code: 'am', label: 'አማርኛ' },
-                  { code: 'ti', label: 'ትግርኛ' },
-                  { code: 'wal', label: 'Wolayttattuwa' },
                 ].map((lang) => (
                   <TabButton
                     active={language === lang.code}

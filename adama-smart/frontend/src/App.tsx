@@ -46,24 +46,14 @@ import {
   type PublicScheduleView,
   type PublicStationBundle,
   type QueueEntry,
-<<<<<<< Updated upstream
   type Ticket, apiUrl, } from '@/lib/api';
 import { HELP_TRANSLATIONS, type HelpSectionId } from '@/i18n/helpI18n';
-import { restoreOriginalDomText, translateDomToTigrinya } from '@/i18n/translateClient';
 import type { LanguageCode, UserAccount } from '@/types';
-=======
-  type Ticket, apiUrl, } from './lib/api';
-import { getManagingAgencyName } from './lib/agency';
-import { HELP_TRANSLATIONS, type HelpSectionId } from './lib/helpI18n';
-import { restoreOriginalDomText, translateDomToTigrinya } from './lib/translateClient';
-import { getRoleDisplayLabel } from './lib/vehicleLevels';
-import type { LanguageCode, UserAccount } from './types';
->>>>>>> Stashed changes
 
 type ActivePortal = 'passenger' | 'driver' | 'admin' | 'control_center' | 'logistics';
 
 const LANGUAGE_STORAGE_KEY = 'adama_preferred_language';
-const VALID_LANGUAGES: ReadonlyArray<LanguageCode> = ['en', 'om', 'am', 'ti', 'wal'];
+const VALID_LANGUAGES: ReadonlyArray<LanguageCode> = ['en', 'om', 'am'];
 
 function readInitialLanguage(): LanguageCode {
   try {
@@ -86,15 +76,10 @@ const NAVBAR_LANGUAGES: ReadonlyArray<{
   { code: 'en', short: 'EN', label: 'English' },
   { code: 'om', short: 'OM', label: 'Afaan Oromoo' },
   { code: 'am', short: 'አማ', label: 'አማርኛ' },
-  { code: 'ti', short: 'ትግ', label: 'ትግርኛ', meta: 'Auto' },
-  { code: 'wal', short: 'WAL', label: 'Wolayttattuwa', meta: 'Draft' },
 ];
 
 export default function App() {
   const [language, setLanguage] = useState<LanguageCode>(() => readInitialLanguage());
-  const [translateUnavailable, setTranslateUnavailable] = useState(false);
-  const [isTranslating, setIsTranslating] = useState(false);
-  const [autoNoteDismissed, setAutoNoteDismissed] = useState(false);
   const [langActiveIdx, setLangActiveIdx] = useState(0);
   const t = getTranslations(language);
   const helpContent = HELP_TRANSLATIONS[language];
@@ -166,7 +151,7 @@ export default function App() {
       : 'Visit Oromia';
 
   const safeOromiaTourismUrl = useMemo(() => {
-    const raw = (station?.settings.oromiaTourismUrl || '').trim();
+   const raw = (station?.settings?.oromiaTourismUrl || '').trim();
     if (!raw) return null;
     try {
       const parsed = new URL(raw);
@@ -174,7 +159,7 @@ export default function App() {
     } catch {
       return null;
     }
-  }, [station?.settings.oromiaTourismUrl]);
+  }, [station?.settings?.oromiaTourismUrl]);
 
   const openCityMenu = useCallback(() => {
     if (cityHoverCloseTimerRef.current !== null) {
@@ -207,7 +192,7 @@ export default function App() {
 
   const fetchPublishedCities = useCallback(async () => {
     try {
-      const res = await fetch(apiUrl('/api/public/cities'));
+      const res = await fetch(apiUrl('/api/public/cities'), { cache: 'no-store' });
       if (!res.ok) return;
       const data = await res.json();
       if (Array.isArray(data.cities)) {
@@ -309,9 +294,6 @@ export default function App() {
   }, [fetchUserData]);
 
   function resetLanguageToEnglish() {
-    if (language === 'ti') {
-      restoreOriginalDomText(document.getElementById('root'));
-    }
     try {
       window.localStorage.removeItem(LANGUAGE_STORAGE_KEY);
     } catch {
@@ -390,15 +372,9 @@ export default function App() {
     } catch {
       // ignore storage quota / privacy mode errors
     }
-    if (language === 'ti') {
-      setAutoNoteDismissed(false);
-    }
   }, [language]);
 
   function handleLanguageChange(lang: LanguageCode) {
-    if (language === 'ti' && lang !== 'ti') {
-      restoreOriginalDomText(document.getElementById('root'));
-    }
     setLanguage(lang);
     try {
       if (lang === 'en') {
@@ -496,34 +472,6 @@ export default function App() {
     setHeaderSearchOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
-
-  useEffect(() => {
-    const root = document.getElementById('root');
-    if (language !== 'ti') {
-      restoreOriginalDomText(root);
-      setTranslateUnavailable(false);
-      setIsTranslating(false);
-      return;
-    }
-
-    const controller = new AbortController();
-    let cancelled = false;
-    const timer = window.setTimeout(async () => {
-      if (cancelled || !root) return;
-      setIsTranslating(true);
-      const result = await translateDomToTigrinya(root, controller.signal);
-      if (!cancelled) {
-        setIsTranslating(false);
-        setTranslateUnavailable(result.unavailable);
-      }
-    }, 120);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-      controller.abort();
-    };
-  }, [language, activePortal, passengerTab, helpSection, loading, authModalOpen, helpMenuOpen, headerSearchOpen, selectedSchedule]);
 
   useEffect(() => {
     function handleScroll() {
@@ -1274,86 +1222,28 @@ export default function App() {
                   </motion.div>
                 )}
               </AnimatePresence>
-
-              {/* Subtle machine-translation note near language button on Tigrinya pages */}
-              {language === 'ti' && !autoNoteDismissed && (
-                <div
-                  role="note"
-                  data-no-translate
-                  className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl bg-[#0F2342]/95 text-white border border-[#22D3EE]/40 shadow-lg px-3 py-2 text-[11px] leading-snug z-40 flex items-start gap-2"
-                >
-                  <span
-                    className={`mt-1 w-1.5 h-1.5 rounded-full shrink-0 ${
-                      isTranslating ? 'bg-[#22D3EE] animate-pulse' : 'bg-[#22D3EE]'
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <span className="flex-1 break-words">
-                    Translated automatically. Please check important details.
-                    {translateUnavailable ? ' (Showing English until translation service is available.)' : ''}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setAutoNoteDismissed(true)}
-                    aria-label="Dismiss translation notice"
-                    className="text-white/60 hover:text-white p-0.5 -mr-1 -mt-0.5 shrink-0 cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              )}
             </div>
 
             {/* Secondary Pill CTA Button */}
             {user ? (
-              activePortal !== 'passenger' ? (
-                <div className="flex items-center gap-2 shrink-0">
-                  <div
-                    className={`hidden sm:flex flex-col items-end leading-tight px-2 ${
-                      useTransparentHeroNav ? 'text-white' : 'text-[#0F2342]'
-                    }`}
-                  >
-                    <span className="text-xs font-bold whitespace-nowrap">{user.fullName}</span>
-                    <span
-                      className={`text-[10px] font-semibold whitespace-nowrap ${
-                        useTransparentHeroNav ? 'text-[#22D3EE]' : 'text-[#065F46]'
-                      }`}
-                    >
-                      {getRoleDisplayLabel(user.role, language)}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleSignOut}
-                    className={`inline-flex items-center justify-center min-h-[40px] rounded-full border px-3.5 sm:px-4 py-1.5 text-xs font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#22D3EE] ${
-                      useTransparentHeroNav
-                        ? 'border-red-300/60 bg-red-950/60 text-white hover:bg-red-900/80'
-                        : 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100'
-                    }`}
-                  >
-                    {t.signOut || 'Sign Out'}
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActivePortal('passenger');
-                    setPassengerTab('profile');
-                  }}
-                  className={`inline-flex items-center justify-center min-h-[44px] rounded-full border px-3.5 sm:px-6 py-2 text-xs sm:text-sm font-semibold tracking-[0.1px] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer tabular-nums focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#22D3EE] ${
-                    useTransparentHeroNav
-                      ? 'border-[#22D3EE]/50 bg-[#0F2342]/75 text-white hover:bg-[#0F2342]/95'
-                      : 'border-slate-200 bg-white text-[#0F2342] hover:border-[#1D6BFF]/60 hover:bg-slate-50'
-                  }`}
-                >
-                  <span className="sm:hidden">{user.fullName.split(' ')[0]}</span>
-                  <span className="hidden sm:inline">
-                    {user.fullName.split(' ')[0]} · {t.navProfile}
-                  </span>
-                  {unreadNotificationsCount > 0 ? ` (${unreadNotificationsCount})` : ''}
-                </button>
-              )
+              <button
+                type="button"
+                onClick={() => {
+                  setActivePortal('passenger');
+                  setPassengerTab('profile');
+                }}
+                className={`inline-flex items-center justify-center min-h-[44px] rounded-full border px-3.5 sm:px-6 py-2 text-xs sm:text-sm font-semibold tracking-[0.1px] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer tabular-nums focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#22D3EE] ${
+                  useTransparentHeroNav
+                    ? 'border-[#22D3EE]/50 bg-[#0F2342]/75 text-white hover:bg-[#0F2342]/95'
+                    : 'border-slate-200 bg-white text-[#0F2342] hover:border-[#1D6BFF]/60 hover:bg-slate-50'
+                }`}
+              >
+                <span className="sm:hidden">{user.fullName.split(' ')[0]}</span>
+                <span className="hidden sm:inline">
+                  {user.fullName.split(' ')[0]} · {t.navProfile}
+                </span>
+                {unreadNotificationsCount > 0 ? ` (${unreadNotificationsCount})` : ''}
+              </button>
             ) : (
               <button
                 type="button"
@@ -1600,13 +1490,10 @@ export default function App() {
                     <StationGateScanner
                       token={token}
                       canScan={true}
-                      canManageRecords={false}
-                      settings={station?.settings}
-                      language={language}
                       drivers={[]}
                       vehicles={[]}
                       companies={[]}
-                      agencyName={getManagingAgencyName(station?.settings, language)}
+                      agencyName={station?.settings.managingAgencyName || 'Adama City Transport Agency'}
                       onRefresh={() => {
                         fetchPublicStation();
                         fetchUserData();
@@ -1625,7 +1512,6 @@ export default function App() {
                       <AdminExitFeeManager
                         token={token}
                         language={language}
-                        settings={station?.settings}
                         canEditFees={false}
                       />
                       <AdminFinancePanel token={token} />
@@ -1641,7 +1527,10 @@ export default function App() {
                   t={t}
                   language={language}
                   settings={station?.settings}
-                  onRefreshPublic={fetchPublicStation}
+                  onRefreshPublic={() => {
+                    void fetchPublicStation();
+                    void fetchPublishedCities();
+                  }}
                 />
               )}
 
@@ -1650,8 +1539,10 @@ export default function App() {
                   user={user}
                   token={token}
                   t={t}
-                  language={language}
-                  onRefreshPublic={fetchPublicStation}
+                  onRefreshPublic={() => {
+                    void fetchPublicStation();
+                    void fetchPublishedCities();
+                  }}
                   onOpenNews={handleOpenNewsArticle}
                 />
               )}
@@ -1660,62 +1551,40 @@ export default function App() {
         ) : null}
       </main>
 
-      {/* Full Public Footer on Public Website Only; Thin One-Line Bar on Staff & Admin Dashboards */}
-      {activePortal === 'passenger' ? (
-        <SiteFooter
-          language={language}
-          settings={station?.settings}
-          onLanguageChange={handleLanguageChange}
-          onNavigateHome={() => {
-            setActivePortal('passenger');
-            setPassengerTab('home');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          onNavigateCheckLive={() => {
-            setActivePortal('passenger');
-            setPassengerTab('check_home');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          onNavigateStation={() => {
-            setActivePortal('passenger');
-            setPassengerTab('station');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          onNavigateFares={() => {
-            setActivePortal('passenger');
-            setPassengerTab('station');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          onNavigateNews={() => handleOpenNewsArticle(undefined)}
-          onNavigateCities={() => {
-            setSelectedCitySlug(null);
-            setActivePortal('passenger');
-            setPassengerTab('cities');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          onOpenHelpSection={openHelpSection}
-        />
-      ) : (
-        <footer className="border-t border-slate-200 bg-white px-4 sm:px-6 lg:px-8 py-2.5 text-xs text-slate-600">
-          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="font-semibold text-slate-900 truncate">
-                {getManagingAgencyName(station?.settings, language)}
-              </span>
-              <span className="text-slate-300">·</span>
-              <span className="font-mono text-[11px] text-slate-500">v2.4</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => openHelpSection('help_info')}
-              className="inline-flex items-center gap-1 font-semibold text-[#065F46] hover:underline cursor-pointer whitespace-nowrap"
-            >
-              <HelpCircle className="w-3.5 h-3.5" />
-              <span>Help</span>
-            </button>
-          </div>
-        </footer>
-      )}
+      {/* Modern 4-Column Responsive Footer */}
+      <SiteFooter
+        language={language}
+        settings={station?.settings}
+        onLanguageChange={handleLanguageChange}
+        onNavigateHome={() => {
+          setActivePortal('passenger');
+          setPassengerTab('home');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onNavigateCheckLive={() => {
+          setActivePortal('passenger');
+          setPassengerTab('check_home');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onNavigateStation={() => {
+          setActivePortal('passenger');
+          setPassengerTab('station');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onNavigateFares={() => {
+          setActivePortal('passenger');
+          setPassengerTab('station');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onNavigateNews={() => handleOpenNewsArticle(undefined)}
+        onNavigateCities={() => {
+          setSelectedCitySlug(null);
+          setActivePortal('passenger');
+          setPassengerTab('cities');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onOpenHelpSection={openHelpSection}
+      />
 
       {/* Mobile Install Prompt Banner & Offline Connectivity Indicator */}
       <PWAInstallButton variant="banner" />

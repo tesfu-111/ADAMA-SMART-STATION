@@ -59,6 +59,10 @@ export default defineConfig(() => {
               handler: 'NetworkOnly',
             },
             {
+              urlPattern: /\/api\/public\/(cities|city-media)/i,
+              handler: 'NetworkOnly',
+            },
+            {
               urlPattern: /\/api\/public\/station/i,
               handler: 'NetworkFirst',
               options: {
@@ -148,11 +152,11 @@ export default defineConfig(() => {
     },
     server: {
       host: '0.0.0.0',
-      port: 5173,
+      port: 3000,
       allowedHosts: true as const,
       proxy: {
         '/api': {
-          target: process.env.VITE_API_PROXY_TARGET || 'http://localhost:5000',
+          target: process.env.VITE_API_PROXY_TARGET || 'http://localhost:3000',
           changeOrigin: true,
         },
       },

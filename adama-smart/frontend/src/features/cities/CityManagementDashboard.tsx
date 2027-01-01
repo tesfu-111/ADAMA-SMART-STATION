@@ -10,6 +10,7 @@ import {
   GraduationCap,
   History,
   ImagePlus,
+  ImageUp,
   Link2,
   MapPin,
   PauseCircle,
@@ -42,7 +43,7 @@ import {
   TableRow,
   Textarea,
 } from '@/components/ui';
-import { apiRequest } from '@/lib/api';
+import { apiRequest, apiUrl } from '@/lib/api';
 import type {
   AuditLog,
   CityMayorRecord,
@@ -283,8 +284,6 @@ const ADMIN_COPY_BASE: Record<
 
 const ADMIN_COPY: Record<LanguageCode, (typeof ADMIN_COPY_BASE)['en']> = {
   ...ADMIN_COPY_BASE,
-  ti: ADMIN_COPY_BASE.en,
-  wal: ADMIN_COPY_BASE.en,
 };
 
 function createEmptyCityDraft(): CityRecord {
@@ -372,6 +371,9 @@ export const CityManagementDashboard: React.FC<CityManagementDashboardProps> = (
   const [newPhotoCaptionEn, setNewPhotoCaptionEn] = useState('');
   const [newPhotoCaptionOm, setNewPhotoCaptionOm] = useState('');
   const [newPhotoCaptionAm, setNewPhotoCaptionAm] = useState('');
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [photoBusyId, setPhotoBusyId] = useState<string | null>(null);
+  const cityPhotoInputRef = React.useRef<HTMLInputElement | null>(null);
 
   // Route form state
   const [editingRouteId, setEditingRouteId] = useState<string | null>(null);
@@ -461,7 +463,7 @@ export const CityManagementDashboard: React.FC<CityManagementDashboardProps> = (
         {
           method: 'POST',
           token,
-          body: JSON.stringify(newMayorDraft),
+          body: newMayorDraft,
         }
       );
       setDraft(cloneCityForDraft(res.city));
@@ -519,7 +521,7 @@ export const CityManagementDashboard: React.FC<CityManagementDashboardProps> = (
           {
             method: 'PUT',
             token,
-            body: JSON.stringify(payload),
+            body: payload,
           }
         );
         setDraft(cloneCityForDraft(res.city));
@@ -528,7 +530,7 @@ export const CityManagementDashboard: React.FC<CityManagementDashboardProps> = (
         const res = await apiRequest<{ city: CityRecord; message: string }>('/api/admin/cities', {
           method: 'POST',
           token,
-          body: JSON.stringify(payload),
+          body: payload,
         });
         setDraft(cloneCityForDraft(res.city));
         setIsEditingExisting(true);
@@ -551,7 +553,7 @@ export const CityManagementDashboard: React.FC<CityManagementDashboardProps> = (
         {
           method: 'PUT',
           token,
-          body: JSON.stringify({ ...city, status: nextStatus }),
+          body: { ...city, status: nextStatus },
         }
       );
       showToast('ok', res.message || 'Saved');
@@ -579,33 +581,137 @@ export const CityManagementDashboard: React.FC<CityManagementDashboardProps> = (
     }
   }
 
-  function handleAddPhoto() {
-    const url = newPhotoUrl.trim();
-    if (!url) {
-      showToast('error', 'Enter a photo URL (https://, http://, or /assets/...).');
-      return;
+  async function attachPhotoToDraftOrServer(url: string) {
+    const captionEn = newPhotoCaptionEn.trim();
+    const captionOm = newPhotoCaptionOm.trim();
+    const captionAm = newPhotoCaptionAm.trim();
+
+    if (isEditingExisting && draft.id) {
+      const res = await apiRequest<{ city: CityRecord; message: string }>(
+        `/api/admin/cities/${draft.id}/photos`,
+        {
+          method: 'POST',
+          token,
+          body: { url, captionEn, captionOm, captionAm },
+        }
+      );
+      setDraft((prev) => ({
+        ...prev,
+        photos: (res.city.photos || []).map((p) => ({ ...p })),
+      }));
+      showToast('ok', res.message || 'Photo added');
+      await fetchAdminCities();
+      onRefreshPublic?.();
+    } else {
+      const next: CityPhoto = {
+        id: `ph-${Date.now()}`,
+        url,
+        captionEn,
+        captionOm,
+        captionAm,
+      };
+      setDraft((prev) => ({ ...prev, photos: [...(prev.photos || []), next] }));
+      showToast('ok', 'Photo added — click Save City to publish it.');
     }
-    const valid =
-      url.startsWith('/assets/') || url.startsWith('https://') || url.startsWith('http://');
-    if (!valid) {
-      showToast('error', 'Photo URL must start with https://, http://, or /assets/.');
-      return;
-    }
-    const next: CityPhoto = {
-      id: `ph-${Date.now()}`,
-      url,
-      captionEn: newPhotoCaptionEn.trim(),
-      captionOm: newPhotoCaptionOm.trim(),
-      captionAm: newPhotoCaptionAm.trim(),
-    };
-    setDraft((prev) => ({ ...prev, photos: [...(prev.photos || []), next] }));
+
     setNewPhotoUrl('');
     setNewPhotoCaptionEn('');
     setNewPhotoCaptionOm('');
     setNewPhotoCaptionAm('');
   }
 
-  function handleRemovePhoto(photoId: string) {
+  async function handleAddPhoto() {
+    const url = newPhotoUrl.trim();
+    if (!url) {
+      showToast('error', 'Enter a photo URL or upload an image file.');
+      return;
+    }
+    const valid =
+      url.startsWith('/api/public/city-media/') ||
+      url.startsWith('/assets/') ||
+      url.startsWith('https://') ||
+      url.startsWith('http://');
+    if (!valid) {
+      showToast(
+        'error',
+        'Photo URL must start with https://, http://, /assets/, or /api/public/city-media/.'
+      );
+      return;
+    }
+    setUploadingPhoto(true);
+    try {
+      await attachPhotoToDraftOrServer(url);
+    } catch (err) {
+      showToast('error', err instanceof Error ? err.message : 'Could not add photo.');
+    } finally {
+      setUploadingPhoto(false);
+    }
+  }
+
+  async function handleUploadCityPhoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type.toLowerCase())) {
+      showToast('error', 'Only JPG, PNG, or WebP photos are allowed.');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('error', 'Photo is too large. Maximum size is 5 MB.');
+      e.target.value = '';
+      return;
+    }
+
+    setUploadingPhoto(true);
+    setNotice(null);
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Could not read the selected image file.'));
+        reader.readAsDataURL(file);
+      });
+      const uploaded = await apiRequest<{ url: string }>('/api/admin/cities/upload-photo', {
+        method: 'POST',
+        token,
+        body: { dataUrl },
+      });
+      await attachPhotoToDraftOrServer(uploaded.url);
+    } catch (err) {
+      showToast('error', err instanceof Error ? err.message : 'Could not upload photo.');
+    } finally {
+      setUploadingPhoto(false);
+      e.target.value = '';
+    }
+  }
+
+  async function handleRemovePhoto(photoId: string) {
+    setNotice(null);
+    if (isEditingExisting && draft.id) {
+      setPhotoBusyId(photoId);
+      try {
+        const res = await apiRequest<{ city: CityRecord; message: string }>(
+          `/api/admin/cities/${draft.id}/photos/${encodeURIComponent(photoId)}`,
+          {
+            method: 'DELETE',
+            token,
+          }
+        );
+        setDraft((prev) => ({
+          ...prev,
+          photos: (res.city.photos || []).map((p) => ({ ...p })),
+        }));
+        showToast('ok', res.message || 'Photo deleted');
+        await fetchAdminCities();
+        onRefreshPublic?.();
+      } catch (err) {
+        showToast('error', err instanceof Error ? err.message : 'Could not remove photo.');
+      } finally {
+        setPhotoBusyId(null);
+      }
+      return;
+    }
     setDraft((prev) => ({
       ...prev,
       photos: (prev.photos || []).filter((p) => p.id !== photoId),
@@ -633,7 +739,7 @@ export const CityManagementDashboard: React.FC<CityManagementDashboardProps> = (
           {
             method: 'PUT',
             token,
-            body: JSON.stringify(body),
+            body,
           }
         );
         showToast('ok', res.message || 'Saved');
@@ -643,7 +749,7 @@ export const CityManagementDashboard: React.FC<CityManagementDashboardProps> = (
           {
             method: 'POST',
             token,
-            body: JSON.stringify(body),
+            body,
           }
         );
         showToast('ok', res.message || 'Saved');
@@ -661,14 +767,14 @@ export const CityManagementDashboard: React.FC<CityManagementDashboardProps> = (
       await apiRequest(`/api/admin/city-routes/${route.id}`, {
         method: 'PUT',
         token,
-        body: JSON.stringify({
+        body: {
           originCity: route.originCity,
           distanceKm: route.distanceKm,
           officialFareEtb: route.officialFareEtb,
           travelTimeMin: route.travelTimeMin,
           vehicleType: route.vehicleType,
           status: route.status === 'Active' ? 'Paused' : 'Active',
-        }),
+        },
       });
       showToast('ok', 'Saved');
       await fetchAdminCities();
@@ -1786,7 +1892,7 @@ export const CityManagementDashboard: React.FC<CityManagementDashboardProps> = (
                   </h3>
                   <div className="grid sm:grid-cols-2 gap-3">
                     <Label className="space-y-1 sm:col-span-2">
-                      <span>Photo URL (https://, http://, or /assets/...)</span>
+                      <span>Photo URL (https://, http://, /assets/..., or upload a file below)</span>
                       <Input
                         value={newPhotoUrl}
                         onChange={(e) => setNewPhotoUrl(e.target.value)}
@@ -1819,14 +1925,36 @@ export const CityManagementDashboard: React.FC<CityManagementDashboardProps> = (
                       />
                     </Label>
                   </div>
-                  <Button
-                    variant="dark"
-                    type="button"
-                    onClick={handleAddPhoto}
-                  >
-                    <Plus className="w-3.5 h-3.5 text-[#22D3EE]" />
-                    <span>{copy.addPhoto}</span>
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      ref={cityPhotoInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={(e) => void handleUploadCityPhoto(e)}
+                      className="hidden"
+                    />
+                    <Button
+                      variant="dark"
+                      type="button"
+                      disabled={uploadingPhoto}
+                      onClick={() => cityPhotoInputRef.current?.click()}
+                    >
+                      <ImageUp className="w-3.5 h-3.5 text-[#22D3EE]" />
+                      <span>{uploadingPhoto ? 'Uploading…' : 'Upload Photo File'}</span>
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      type="button"
+                      disabled={uploadingPhoto}
+                      onClick={() => void handleAddPhoto()}
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>{copy.addPhoto}</span>
+                    </Button>
+                    <span className="text-[11px] text-slate-500">
+                      JPG, PNG, or WebP · Max 5 MB
+                    </span>
+                  </div>
                 </div>
 
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1837,7 +1965,7 @@ export const CityManagementDashboard: React.FC<CityManagementDashboardProps> = (
                     >
                       <div className="aspect-[16/10] bg-slate-100 overflow-hidden">
                         <img
-                          src={photo.url}
+                          src={photo.url.startsWith('/api/') ? apiUrl(photo.url) : photo.url}
                           alt={photo.captionEn || 'City photo'}
                           className="w-full h-full object-cover"
                         />
@@ -1849,11 +1977,12 @@ export const CityManagementDashboard: React.FC<CityManagementDashboardProps> = (
                         <Button
                           variant="link"
                           type="button"
-                          onClick={() => handleRemovePhoto(photo.id)}
+                          disabled={photoBusyId === photo.id}
+                          onClick={() => void handleRemovePhoto(photo.id)}
                           className="text-red-600"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
-                          <span>Remove</span>
+                          <span>{photoBusyId === photo.id ? 'Removing…' : 'Remove'}</span>
                         </Button>
                       </div>
                     </Card>

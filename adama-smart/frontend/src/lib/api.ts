@@ -368,7 +368,7 @@ export interface ControlCenterBundle {
   vehicleGateLogs: VehicleGateLog[];
 }
 
-const API_BASE_URL = ((import.meta as unknown as { env?: { VITE_API_BASE_URL?: string } }).env?.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
 
 export function apiUrl(path: string): string {
   if (/^https?:\/\//i.test(path)) return path;
@@ -389,9 +389,10 @@ export async function apiRequest<T>(
   const res = await fetch(apiUrl(path), {
     method: options.method || 'GET',
     headers,
+    cache: 'no-store',
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
   });
-  const data = (await res.json().catch(() => ({}))) as { error?: string };
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(data.error || `Request failed (${res.status})`);
   }
@@ -572,14 +573,6 @@ export interface GatePeriodBreakdownRow {
   avgDwellMinutes: number | null;
 }
 
-export interface GatePeriodTypeLevelRow {
-  vehicleType: string;
-  vehicleLevel?: number;
-  entries: number;
-  exits: number;
-  total: number;
-}
-
 export interface GatePeriodReport {
   period: 'daily' | 'weekly' | 'monthly';
   label: string;
@@ -592,7 +585,6 @@ export interface GatePeriodReport {
   rejectedCount: number;
   chartSeries: GatePeriodChartPoint[];
   byDestination: GatePeriodBreakdownRow[];
-  byTypeAndLevel?: GatePeriodTypeLevelRow[];
 }
 
 export interface GateDashboardBundle {

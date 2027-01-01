@@ -92,12 +92,11 @@ const DIR_COPY_BASE: Record<
 
 const DIR_COPY: Record<LanguageCode, (typeof DIR_COPY_BASE)['en']> = {
   ...DIR_COPY_BASE,
-  ti: DIR_COPY_BASE.en,
-  wal: DIR_COPY_BASE.en,
 };
 
 function getSafeCover(city: CityRecord): string {
   const first = (city.photos || [])[0]?.url?.trim() || '';
+  if (first.startsWith('/api/public/city-media/')) return apiUrl(first);
   if (first.startsWith('/assets/')) return first;
   try {
     const u = new URL(first);
@@ -148,7 +147,7 @@ export const ChooseCityDirectory: React.FC<ChooseCityDirectoryProps> = ({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(apiUrl('/api/public/cities'));
+      const res = await fetch(apiUrl('/api/public/cities'), { cache: 'no-store' });
       if (!res.ok) throw new Error('Request failed');
       const data = await res.json();
       setCities(Array.isArray(data.cities) ? data.cities : []);
@@ -193,7 +192,7 @@ export const ChooseCityDirectory: React.FC<ChooseCityDirectoryProps> = ({
       return;
     }
     let cancelled = false;
-    fetch(apiUrl(`/api/public/cities/${encodeURIComponent(activeSlug)}`))
+    fetch(apiUrl(`/api/public/cities/${encodeURIComponent(activeSlug)}`), { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!cancelled && data?.city) {
