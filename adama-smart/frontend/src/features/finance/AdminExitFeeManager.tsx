@@ -1,6 +1,5 @@
 import { Download, RefreshCw, RotateCcw, Wallet } from 'lucide-react';
 import React, { useCallback, useEffect, useState } from 'react';
-<<<<<<< Updated upstream:adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
 import {
   Button,
   Card,
@@ -16,11 +15,6 @@ import {
 } from '@/components/ui';
 import { apiRequest, formatDateTimeEAT, apiUrl } from '@/lib/api';
 import { getExitFeeStrings } from '@/i18n/exitFeeI18n';
-=======
-import { apiRequest, formatDateTimeEAT, apiUrl } from '../lib/api';
-import { getExitFeeStrings } from '../lib/exitFeeI18n';
-import { formatVehicleTypeAndLevel, getVehicleLevelLabel, VEHICLE_LEVEL_OPTIONS } from '../lib/vehicleLevels';
->>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminExitFeeManager.tsx
 import type {
   DriverWallet,
   ExitFeeRule,
@@ -295,13 +289,8 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
       {tab === 'rules' && (
         <Card className="p-4 sm:p-5 space-y-4">
           {canEditFees && (
-<<<<<<< Updated upstream:adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
             <form onSubmit={handleSaveRule} className="grid sm:grid-cols-5 gap-2.5 pb-4 border-b border-slate-200">
               <Input
-=======
-            <form onSubmit={handleSaveRule} className="grid sm:grid-cols-6 gap-2.5 pb-4 border-b border-slate-200">
-              <input
->>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminExitFeeManager.tsx
                 type="text"
                 required
                 placeholder="Rule label (e.g. Minibus Level 1 Fee)"
@@ -316,7 +305,6 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
                 <option value="vehicle_type">By Type &amp; Level</option>
                 <option value="route">By Route (+ Type/Level)</option>
                 <option value="default">Default</option>
-<<<<<<< Updated upstream:adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
               </Select>
               {ruleScope === 'vehicle_type' ? (
                 <Select
@@ -329,11 +317,6 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
                 </Select>
               ) : ruleScope === 'route' ? (
                 <Select
-=======
-              </select>
-              {ruleScope === 'route' ? (
-                <select
->>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminExitFeeManager.tsx
                   value={ruleRouteId}
                   onChange={(e) => setRuleRouteId(e.target.value)}
                 >
@@ -342,20 +325,7 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
                       {r.name}
                     </option>
                   ))}
-<<<<<<< Updated upstream:adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
                 </Select>
-=======
-                </select>
-              ) : ruleScope === 'vehicle_type' ? (
-                <select
-                  value={ruleVehicleType}
-                  onChange={(e) => setRuleVehicleType(e.target.value as 'Minibus' | 'Bus')}
-                  className="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white"
-                >
-                  <option value="Minibus">Minibus</option>
-                  <option value="Bus">Bus</option>
-                </select>
->>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminExitFeeManager.tsx
               ) : (
                 <Input disabled value="All vehicles" className="bg-slate-50" />
               )}
@@ -409,7 +379,6 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
           )}
 
           <div className="overflow-x-auto">
-<<<<<<< Updated upstream:adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
             <Table>
               <TableHead>
                 <TableRow>
@@ -427,38 +396,6 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
                     <TableCell>{r.scope}</TableCell>
                     <TableCell>{r.routeName || r.vehicleType || 'Default'}</TableCell>
                     <TableCell className="font-mono font-bold text-[#0F2342]">
-=======
-            <table className="w-full text-xs text-left">
-              <thead>
-                <tr className="border-b border-slate-200 text-slate-500">
-                  <th className="py-2 pr-3">Rule</th>
-                  <th className="py-2 pr-3">Scope</th>
-                  <th className="py-2 pr-3">Target</th>
-                  <th className="py-2 pr-3">Type &amp; Level</th>
-                  <th className="py-2 pr-3">Fee (ETB)</th>
-                  <th className="py-2">Updated By</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(data?.rules || []).map((r) => (
-                  <tr key={r.id} className="border-b border-slate-100">
-                    <td className="py-2.5 pr-3 font-semibold text-slate-900">{r.label}</td>
-                    <td className="py-2.5 pr-3">{r.scope}</td>
-                    <td className="py-2.5 pr-3">{r.routeName || 'All Routes'}</td>
-                    <td className="py-2.5 pr-3">
-                      {r.vehicleType
-                        ? formatVehicleTypeAndLevel(
-                            r.vehicleType,
-                            r.vehicleLevel as VehicleLevel | undefined,
-                            settings,
-                            language
-                          )
-                        : r.vehicleLevel
-                        ? getVehicleLevelLabel(r.vehicleLevel as VehicleLevel, settings, language)
-                        : 'All Types'}
-                    </td>
-                    <td className="py-2.5 pr-3 font-mono font-bold text-[#0F2342]">
->>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminExitFeeManager.tsx
                       {r.feeEtb.toFixed(2)} ETB
                     </TableCell>
                     <TableCell className="text-slate-500">{r.updatedByName}</TableCell>
@@ -563,16 +500,8 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
                     <TableCell>
                       <strong className="font-mono">{t.plate}</strong>
                       <span className="block text-slate-500">{t.driverName}</span>
-<<<<<<< Updated upstream:adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
                     </TableCell>
                     <TableCell className="font-mono">
-=======
-                      <span className="block text-[10px] text-[#065F46]">
-                        {formatVehicleTypeAndLevel(t.vehicleType, t.vehicleLevel as VehicleLevel | undefined, settings, language)}
-                      </span>
-                    </td>
-                    <td className="py-2.5 pr-3 font-mono">
->>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminExitFeeManager.tsx
                       {t.feeEtb.toFixed(2)} ETB · {t.paymentMethod}
                     </TableCell>
                     <TableCell className="font-semibold">{t.status.toUpperCase()}</TableCell>
@@ -643,15 +572,9 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
       )}
 
       {tab === 'reports' && (
-<<<<<<< Updated upstream:adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
         <Card className="p-4 sm:p-5 space-y-3">
           <div className="grid sm:grid-cols-4 gap-3">
             <Input
-=======
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
-          <div className="grid sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            <input
->>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminExitFeeManager.tsx
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}

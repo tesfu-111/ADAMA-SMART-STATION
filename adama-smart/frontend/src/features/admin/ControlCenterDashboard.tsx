@@ -56,21 +56,9 @@ import {
   formatDateTimeEAT,
   formatTimeEAT,
   minutesAgo,
-<<<<<<< Updated upstream:adama-smart/frontend/src/features/admin/ControlCenterDashboard.tsx
 } from '@/lib/api';
 import { getManagingAgencyName } from '@/lib/agency';
 import type { Driver, LanguageCode, ReportStatus, StationSettings, UserAccount, VerificationStatus } from '@/types';
-=======
-} from '../lib/api';
-import { getManagingAgencyName } from '../lib/agency';
-import {
-  formatVehicleTypeAndLevel,
-  getVehicleLevelLabel,
-  normalizeVehicleCategory,
-  VEHICLE_LEVEL_OPTIONS,
-} from '../lib/vehicleLevels';
-import type { Driver, LanguageCode, ReportStatus, StationSettings, UserAccount, VerificationStatus } from '../types';
->>>>>>> Stashed changes:adama-smart/frontend/src/components/ControlCenterDashboard.tsx
 import { AdminDashboard, type AdminSection } from './AdminDashboard';
 import { AdminExitFeeManager } from '@/features/finance/AdminExitFeeManager';
 import { AdminFinancePanel } from '@/features/finance/AdminFinancePanel';
@@ -1032,18 +1020,10 @@ export const ControlCenterDashboard: React.FC<ControlCenterDashboardProps> = ({
                   }}
                   className="p-4 rounded-xl bg-slate-50 border border-slate-200 grid sm:grid-cols-3 gap-3"
                 >
-<<<<<<< Updated upstream:adama-smart/frontend/src/features/admin/ControlCenterDashboard.tsx
                   <Input required placeholder="Plate (OR-3-...)" value={busForm.registrationNumber} onChange={(e) => setBusForm({ ...busForm, registrationNumber: e.target.value })} className="font-mono" />
                   <Input required placeholder="Model (Yutong ZK6122)" value={busForm.model} onChange={(e) => setBusForm({ ...busForm, model: e.target.value })} />
                   <Select
                     value={busForm.vehicleType}
-=======
-                  <input required placeholder="Plate (OR-3-...)" value={busForm.registrationNumber} onChange={(e) => setBusForm({ ...busForm, registrationNumber: e.target.value })} className="px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white" />
-                  <input required placeholder="Model (Yutong ZK6122)" value={busForm.model} onChange={(e) => setBusForm({ ...busForm, model: e.target.value })} className="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white" />
-                  <select
-                    required
-                    value={normalizeVehicleCategory(busForm.vehicleType)}
->>>>>>> Stashed changes:adama-smart/frontend/src/components/ControlCenterDashboard.tsx
                     onChange={(e) => {
                       const vt = e.target.value as 'Minibus' | 'Bus';
                       setBusForm({
@@ -1053,7 +1033,6 @@ export const ControlCenterDashboard: React.FC<ControlCenterDashboardProps> = ({
                       });
                     }}
                   >
-<<<<<<< Updated upstream:adama-smart/frontend/src/features/admin/ControlCenterDashboard.tsx
                     <option>Express Coach</option>
                     <option>Coach Bus</option>
                     <option>Mid-Bus</option>
@@ -1070,24 +1049,6 @@ export const ControlCenterDashboard: React.FC<ControlCenterDashboardProps> = ({
                     </Select>
                   )}
                   <Select value={busForm.companyId} onChange={(e) => setBusForm({ ...busForm, companyId: e.target.value })}>
-=======
-                    <option value="Bus">Bus</option>
-                    <option value="Minibus">Minibus</option>
-                  </select>
-                  <select
-                    required
-                    value={busForm.vehicleLevel}
-                    onChange={(e) => setBusForm({ ...busForm, vehicleLevel: Number(e.target.value) as 1 | 2 | 3 })}
-                    className="px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg bg-white"
-                  >
-                    {VEHICLE_LEVEL_OPTIONS.map((lvl) => (
-                      <option key={lvl} value={lvl}>
-                        {getVehicleLevelLabel(lvl, settings, language)}
-                      </option>
-                    ))}
-                  </select>
-                  <select value={busForm.companyId} onChange={(e) => setBusForm({ ...busForm, companyId: e.target.value })} className="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white">
->>>>>>> Stashed changes:adama-smart/frontend/src/components/ControlCenterDashboard.tsx
                     {bundle.companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </Select>
                   <Input type="number" min={8} max={75} required value={busForm.capacity} onChange={(e) => setBusForm({ ...busForm, capacity: Number(e.target.value) })} placeholder="Seats" />
@@ -1337,7 +1298,6 @@ export const ControlCenterDashboard: React.FC<ControlCenterDashboardProps> = ({
                                   variant="success"
                                   size="sm"
                                   type="button"
-<<<<<<< Updated upstream:adama-smart/frontend/src/features/admin/ControlCenterDashboard.tsx
                                   onClick={() => {
                                     setCopiedDriverQr(false);
                                     setQrDriver(drv);
@@ -1346,43 +1306,6 @@ export const ControlCenterDashboard: React.FC<ControlCenterDashboardProps> = ({
                                   <QrCode className="w-3 h-3" />
                                   <span>View QR</span>
                                 </Button>
-=======
-                                  onClick={() => setRouteHistoryDriver(drv)}
-                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-[11px] font-semibold cursor-pointer"
-                                >
-                                  History ({drv.routeHistory?.length || 0})
-                                </button>
-                                {canManageRecords && (
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setRouteChangeDriver(drv);
-                                      setRouteChangeForm({
-                                        newRouteId: drv.assignedRouteId || bundle.routes[0]?.id || '',
-                                        reason: '',
-                                        effectiveDate: new Date().toISOString().slice(0, 10),
-                                      });
-                                    }}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100 text-[11px] font-semibold cursor-pointer"
-                                  >
-                                    <RouteIcon className="w-3 h-3" />
-                                    <span>Change Route</span>
-                                  </button>
-                                )}
-                                {canManageRecords && (
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setCopiedDriverQr(false);
-                                      setQrDriver(drv);
-                                    }}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#065F46]/40 bg-emerald-50 text-[#065F46] hover:bg-emerald-100 text-[11px] font-semibold cursor-pointer"
-                                  >
-                                    <QrCode className="w-3 h-3" />
-                                    <span>View QR</span>
-                                  </button>
-                                )}
->>>>>>> Stashed changes:adama-smart/frontend/src/components/ControlCenterDashboard.tsx
                                 {permissions.canManageFleetAndDrivers &&
                                   (['Verified', 'Suspended'] as VerificationStatus[]).map((st) => (
                                     <Button

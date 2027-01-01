@@ -714,7 +714,6 @@ export const DestinationTariffManager: React.FC<DestinationTariffManagerProps> =
                       {VEHICLE_CATEGORIES.map((vc) => (
                         <option key={vc} value={vc}>{vc}</option>
                       ))}
-<<<<<<< Updated upstream:adama-smart/frontend/src/features/admin/DestinationTariffManager.tsx
                     </Select>
                     {destForm.initialVehicleType === 'Minibus' && (
                       <Select
@@ -727,19 +726,6 @@ export const DestinationTariffManager: React.FC<DestinationTariffManagerProps> =
                       </Select>
                     )}
                     <Select
-=======
-                    </select>
-                    <select
-                      value={destForm.initialVehicleLevel}
-                      onChange={(e) => setDestForm({ ...destForm, initialVehicleLevel: Number(e.target.value) as VehicleLevel })}
-                      className="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white font-semibold"
-                    >
-                      {VEHICLE_LEVELS.map((lvl) => (
-                        <option key={lvl} value={lvl}>Level {lvl}</option>
-                      ))}
-                    </select>
-                    <select
->>>>>>> Stashed changes:adama-smart/frontend/src/components/DestinationTariffManager.tsx
                       value={destForm.initialServiceType}
                       onChange={(e) => setDestForm({ ...destForm, initialServiceType: e.target.value as TariffServiceType })}
                     >
@@ -1093,7 +1079,6 @@ export const DestinationTariffManager: React.FC<DestinationTariffManagerProps> =
                   </Select>
                 </div>
 
-<<<<<<< Updated upstream:adama-smart/frontend/src/features/admin/DestinationTariffManager.tsx
                 {trfForm.vehicleType === 'Minibus' && (
                   <div>
                     <Label className="block mb-1">Minibus Level (1–3)</Label>
@@ -1108,20 +1093,6 @@ export const DestinationTariffManager: React.FC<DestinationTariffManagerProps> =
                     </Select>
                   </div>
                 )}
-=======
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">Vehicle Level (1–3)</label>
-                  <select
-                    value={trfForm.vehicleLevel}
-                    onChange={(e) => setTrfForm({ ...trfForm, vehicleLevel: Number(e.target.value) as VehicleLevel })}
-                    className="w-full px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg bg-white"
-                  >
-                    {VEHICLE_LEVELS.map((lvl) => (
-                      <option key={lvl} value={lvl}>Level {lvl}</option>
-                    ))}
-                  </select>
-                </div>
->>>>>>> Stashed changes:adama-smart/frontend/src/components/DestinationTariffManager.tsx
 
                 <div>
                   <Label className="block mb-1">Approved Service Type</Label>
