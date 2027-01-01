@@ -2,11 +2,11 @@
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",
-    "lib": ["ES2022"],
+    "lib": ["ES2022", "ES2024.String"],
     "skipLibCheck": true,
     "moduleResolution": "bundler",
     "isolatedModules": true,
     "noEmit": true
   },
-  "include": ["server.ts", "server/**/*.ts", "src/**/*.ts"]
+  "include": ["src/**/*.ts"]
 }

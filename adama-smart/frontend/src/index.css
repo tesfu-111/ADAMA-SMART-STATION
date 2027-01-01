@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
 @theme {
+  /* Main button and highlight colour. Change it here to change it everywhere. */
+  --color-primary: #4FB3DA;
+  --color-primary-hover: #3A9BC2;
+  --color-primary-ink: #0F2342;
   --font-display: "Alata", "Plus Jakarta Sans", "Noto Sans Ethiopic", system-ui, sans-serif;
   --font-sans: "Instrument Sans", "DM Sans", "Noto Sans Ethiopic", system-ui, sans-serif;
   --font-mono: "Spline Sans Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;

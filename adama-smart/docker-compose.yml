@@ -1,3 +1,5 @@
+# Starts PostgreSQL for local development: docker compose up -d
+# The backend creates the tables itself on first start (backend/database/migrations).
 services:
   postgres:
     image: postgres:16-alpine
@@ -6,14 +8,16 @@ services:
     environment:
       POSTGRES_DB: ${PGDATABASE:-adama_smart_station}
       POSTGRES_USER: ${PGUSER:-adama_admin}
-      POSTGRES_PASSWORD: ${PGPASSWORD:-CHANGE_ME_DB_PASSWORD}
+      POSTGRES_PASSWORD: ${PGPASSWORD:?Set PGPASSWORD in the .env file next to docker-compose.yml}
     ports:
-      - "${PGPORT:-5432}:5432"
+      - "127.0.0.1:${PGPORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./database/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
-      - ./database/002_rls_policies.sql:/docker-entrypoint-initdb.d/002_rls_policies.sql:ro
-      - ./database/003_automatic_gate_access_control.sql:/docker-entrypoint-initdb.d/003_automatic_gate_access_control.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
 
 volumes:
   postgres_data:

@@ -21,23 +21,24 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AdminDashboard } from './components/AdminDashboard';
-import { AdminExitFeeManager } from './components/AdminExitFeeManager';
-import { AdminFinancePanel } from './components/AdminFinancePanel';
-import { AdminPaymentReviewPanel } from './components/AdminPaymentReviewPanel';
-import { AuthModal } from './components/AuthModal';
-import { BusDetailModal } from './components/BusDetailModal';
-import type { LiveConnectionState } from './components/CheckFromHomeDashboard';
-import { ControlCenterDashboard } from './components/ControlCenterDashboard';
-import { DriverPortal } from './components/DriverPortal';
-import { OfflineIndicator } from './components/OfflineIndicator';
-import { PassengerPortal, type PassengerTab } from './components/PassengerPortal';
-import { PWAInstallButton } from './components/PWAInstallButton';
-import { SiteFooter } from './components/SiteFooter';
-import { StaffAccessPage } from './components/StaffAccessPage';
-import { StationAssistantWidget } from './components/StationAssistantWidget';
-import { StationGateScanner } from './components/StationGateScanner';
-import { getTranslations } from './i18n/translations';
+import { Button, Card, Input } from '@/components/ui';
+import { AdminDashboard } from '@/features/admin/AdminDashboard';
+import { AdminExitFeeManager } from '@/features/finance/AdminExitFeeManager';
+import { AdminFinancePanel } from '@/features/finance/AdminFinancePanel';
+import { AdminPaymentReviewPanel } from '@/features/finance/AdminPaymentReviewPanel';
+import { AuthModal } from '@/features/auth/AuthModal';
+import { BusDetailModal } from '@/features/booking/BusDetailModal';
+import type { LiveConnectionState } from '@/features/departures/CheckFromHomeDashboard';
+import { ControlCenterDashboard } from '@/features/admin/ControlCenterDashboard';
+import { DriverPortal } from '@/features/driver/DriverPortal';
+import { OfflineIndicator } from '@/components/layout/OfflineIndicator';
+import { PassengerPortal, type PassengerTab } from '@/features/passenger/PassengerPortal';
+import { PWAInstallButton } from '@/components/layout/PWAInstallButton';
+import { SiteFooter } from '@/components/layout/SiteFooter';
+import { StaffAccessPage } from '@/features/auth/StaffAccessPage';
+import { StationAssistantWidget } from '@/features/help/StationAssistantWidget';
+import { StationGateScanner } from '@/features/gate/StationGateScanner';
+import { getTranslations } from '@/i18n/translations';
 import {
   apiRequest,
   type InAppNotification,
@@ -45,10 +46,10 @@ import {
   type PublicScheduleView,
   type PublicStationBundle,
   type QueueEntry,
-  type Ticket, apiUrl, } from './lib/api';
-import { HELP_TRANSLATIONS, type HelpSectionId } from './lib/helpI18n';
-import { restoreOriginalDomText, translateDomToTigrinya } from './lib/translateClient';
-import type { LanguageCode, UserAccount } from './types';
+  type Ticket, apiUrl, } from '@/lib/api';
+import { HELP_TRANSLATIONS, type HelpSectionId } from '@/i18n/helpI18n';
+import { restoreOriginalDomText, translateDomToTigrinya } from '@/i18n/translateClient';
+import type { LanguageCode, UserAccount } from '@/types';
 
 type ActivePortal = 'passenger' | 'driver' | 'admin' | 'control_center' | 'logistics';
 
@@ -974,7 +975,8 @@ export default function App() {
                         <span className="text-[11px] font-bold uppercase tracking-wide text-[#0F2342]">
                           {oromiaCitiesLabel}
                         </span>
-                        <button
+                        <Button
+                          variant="link"
                           type="button"
                           onClick={() => {
                             setCityMenuOpen(false);
@@ -983,10 +985,9 @@ export default function App() {
                             setPassengerTab('cities');
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                           }}
-                          className="text-[11px] font-semibold text-[#1D6BFF] hover:underline cursor-pointer"
                         >
                           {language === 'om' ? 'Hunda' : language === 'am' ? 'ሁሉም' : 'View all'}
-                        </button>
+                        </Button>
                       </div>
                       <div className="relative z-10 max-h-72 overflow-y-auto py-1">
                         {publishedCities.map((c) => {
@@ -1349,7 +1350,7 @@ export default function App() {
                   className="flex items-center gap-2 bg-slate-50 border border-slate-300 rounded-xl p-1.5 focus-within:border-[#065F46] focus-within:bg-white transition-colors"
                 >
                   <Search className="w-4 h-4 text-slate-400 ml-2.5 shrink-0 pointer-events-none" />
-                  <input
+                  <Input
                     ref={headerSearchInputRef}
                     id="header-destination-search"
                     type="text"
@@ -1361,10 +1362,12 @@ export default function App() {
                     onKeyDown={handleHeaderSearchKeyDown}
                     placeholder="Search destination (e.g. Addis Ababa, Bishoftu, Asella, Hawassa...)"
                     aria-label="Search destination"
-                    className="w-full min-h-[40px] px-2 py-1.5 text-sm bg-transparent border-0 text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                    className="w-full"
                   />
                   {headerSearchQuery && (
-                    <button
+                    <Button
+                      size="icon"
+                      variant="ghost"
                       type="button"
                       onClick={() => {
                         setHeaderSearchQuery('');
@@ -1372,26 +1375,26 @@ export default function App() {
                         headerSearchInputRef.current?.focus();
                       }}
                       aria-label="Clear search"
-                      className="p-1.5 text-slate-400 hover:text-slate-700 cursor-pointer"
                     >
                       <X className="w-4 h-4" />
-                    </button>
+                    </Button>
                   )}
-                  <button
+                  <Button
                     type="submit"
-                    className="min-h-[40px] px-4 py-1.5 bg-[#4FB3DA] hover:bg-[#3A9BC2] text-[#0F2342] text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="shrink-0"
                   >
                     <span>Search</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="link"
                     type="button"
                     onClick={() => setHeaderSearchOpen(false)}
                     aria-label="Close search"
-                    className="min-h-[40px] px-2.5 py-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 cursor-pointer whitespace-nowrap"
+                    className="text-slate-500 hover:text-slate-800"
                   >
                     Close
-                  </button>
+                  </Button>
                 </form>
 
                 {headerSearchSuggestions.length > 0 && (
@@ -1449,19 +1452,19 @@ export default function App() {
         }
       >
         {loading && !station ? (
-          <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-sm text-slate-500">
+          <Card className="p-12 text-center text-sm text-slate-500">
             {t.loadingLabel}
-          </div>
+          </Card>
         ) : loadError && !station ? (
           <div className="bg-red-50 border border-red-200 rounded-2xl p-8 text-center space-y-3">
             <p className="text-sm font-semibold text-red-800">{loadError}</p>
-            <button
+            <Button
+              variant="danger"
               type="button"
               onClick={fetchPublicStation}
-              className="px-4 py-2 bg-red-700 text-white text-xs font-semibold rounded-lg cursor-pointer"
             >
               Retry Connection
-            </button>
+            </Button>
           </div>
         ) : station ? (
           <AnimatePresence mode="wait" initial={false}>
@@ -1527,7 +1530,7 @@ export default function App() {
 
               {activePortal === 'logistics' && token && user && (
                 <div className="space-y-5">
-                  <div className="bg-white border border-slate-200 rounded-xl p-2 flex flex-wrap gap-2">
+                  <Card className="p-2 flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() => setStationEmployeeTab('gate_access')}
@@ -1552,7 +1555,7 @@ export default function App() {
                       <CreditCard className="w-4 h-4 shrink-0" />
                       <span>Payments, Tickets &amp; Refunds</span>
                     </button>
-                  </div>
+                  </Card>
 
                   {stationEmployeeTab === 'gate_access' ? (
                     <StationGateScanner
@@ -1917,7 +1920,9 @@ export default function App() {
                   ))}
                 </div>
                 {user ? (
-                  <button
+                  <Button
+                    variant="secondary"
+                    size="lg"
                     type="button"
                     onClick={() => {
                       setMobileNavOpen(false);
@@ -1925,23 +1930,24 @@ export default function App() {
                       setPassengerTab('profile');
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="w-full min-h-[48px] rounded-xl bg-white text-[#0F2342] text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full"
                   >
                     <UserIcon className="w-4 h-4" aria-hidden="true" />
                     <span className="truncate">{user.fullName}</span>
-                  </button>
+                  </Button>
                 ) : (
-                  <button
+                  <Button
+                    size="lg"
                     type="button"
                     onClick={() => {
                       setMobileNavOpen(false);
                       setAuthModalOpen(true);
                     }}
-                    className="w-full min-h-[48px] rounded-xl bg-[#1D6BFF] hover:bg-[#1558D6] text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full"
                   >
                     <UserIcon className="w-4 h-4" aria-hidden="true" />
                     <span>{t.signIn}</span>
-                  </button>
+                  </Button>
                 )}
               </div>
             </motion.aside>

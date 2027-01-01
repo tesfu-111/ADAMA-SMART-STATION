@@ -1,4 +1,4 @@
-import type { LanguageCode, StationSettings } from '../types';
+import type { LanguageCode, StationSettings } from '@/types';
 
 export const DEFAULT_AGENCY_NAME_EN = 'Adama City Transport Agency';
 export const DEFAULT_AGENCY_NAME_OM = 'Ejensii Geejjiba Magaalaa Adaamaa';

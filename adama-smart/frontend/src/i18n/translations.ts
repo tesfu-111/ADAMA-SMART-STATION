@@ -1,4 +1,4 @@
-import type { LanguageCode } from '../types';
+import type { LanguageCode } from '@/types';
 
 export interface TranslationBundle {
   brandName: string;

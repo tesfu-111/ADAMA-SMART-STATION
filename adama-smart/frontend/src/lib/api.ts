@@ -56,7 +56,7 @@ import type {
   VehiclePresenceStatus,
   VehicleVisit,
   SafetySensorState,
-} from '../types';
+} from '@/types';
 
 export interface CapacityInfo {
   reservedCount: number;
@@ -661,7 +661,7 @@ export type {
   TicketPayment,
   VehicleLevel,
   VehicleVisit,
-} from '../types';
+} from '@/types';
 
 export interface BookingDestinationOption {
   destination: string;
@@ -698,7 +698,7 @@ export interface BookingAvailabilityResponse {
   holdDurationMinutes: number;
   providers: { id: 'telebirr' | 'cbe_birr' | 'chapa'; name: string; mode: 'test' | 'live' }[];
   digitalTicketingEnabled: boolean;
-  paymentAccounts?: import('../types').PaymentAccountSettings;
+  paymentAccounts?: import('@/types').PaymentAccountSettings;
 }
 
 export interface DailyFinanceTotal {
@@ -718,10 +718,10 @@ export interface DailyFinanceTotal {
 }
 
 export interface AdminBookingFinanceResponse {
-  payments: import('../types').TicketPayment[];
-  tickets: import('../types').Ticket[];
-  refundRequests: import('../types').RefundRequest[];
-  activeHolds: import('../types').SeatHold[];
+  payments: import('@/types').TicketPayment[];
+  tickets: import('@/types').Ticket[];
+  refundRequests: import('@/types').RefundRequest[];
+  activeHolds: import('@/types').SeatHold[];
   dailyTotals: DailyFinanceTotal[];
   todayTotals: DailyFinanceTotal;
   summary: {

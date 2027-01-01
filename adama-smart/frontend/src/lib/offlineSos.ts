@@ -1,4 +1,4 @@
-import type { SOSIncidentType } from '../types';
+import type { SOSIncidentType } from '@/types';
 import { apiRequest } from './api';
 
 const OFFLINE_SOS_QUEUE_KEY = 'adama_offline_sos_queue_v1';
