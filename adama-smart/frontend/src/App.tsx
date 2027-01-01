@@ -46,10 +46,19 @@ import {
   type PublicScheduleView,
   type PublicStationBundle,
   type QueueEntry,
+<<<<<<< Updated upstream
   type Ticket, apiUrl, } from '@/lib/api';
 import { HELP_TRANSLATIONS, type HelpSectionId } from '@/i18n/helpI18n';
 import { restoreOriginalDomText, translateDomToTigrinya } from '@/i18n/translateClient';
 import type { LanguageCode, UserAccount } from '@/types';
+=======
+  type Ticket, apiUrl, } from './lib/api';
+import { getManagingAgencyName } from './lib/agency';
+import { HELP_TRANSLATIONS, type HelpSectionId } from './lib/helpI18n';
+import { restoreOriginalDomText, translateDomToTigrinya } from './lib/translateClient';
+import { getRoleDisplayLabel } from './lib/vehicleLevels';
+import type { LanguageCode, UserAccount } from './types';
+>>>>>>> Stashed changes
 
 type ActivePortal = 'passenger' | 'driver' | 'admin' | 'control_center' | 'logistics';
 
@@ -157,7 +166,7 @@ export default function App() {
       : 'Visit Oromia';
 
   const safeOromiaTourismUrl = useMemo(() => {
-   const raw = (station?.settings?.oromiaTourismUrl || '').trim();
+    const raw = (station?.settings.oromiaTourismUrl || '').trim();
     if (!raw) return null;
     try {
       const parsed = new URL(raw);
@@ -165,7 +174,7 @@ export default function App() {
     } catch {
       return null;
     }
-  }, [station?.settings?.oromiaTourismUrl]);
+  }, [station?.settings.oromiaTourismUrl]);
 
   const openCityMenu = useCallback(() => {
     if (cityHoverCloseTimerRef.current !== null) {
@@ -1297,24 +1306,54 @@ export default function App() {
 
             {/* Secondary Pill CTA Button */}
             {user ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setActivePortal('passenger');
-                  setPassengerTab('profile');
-                }}
-                className={`inline-flex items-center justify-center min-h-[44px] rounded-full border px-3.5 sm:px-6 py-2 text-xs sm:text-sm font-semibold tracking-[0.1px] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer tabular-nums focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#22D3EE] ${
-                  useTransparentHeroNav
-                    ? 'border-[#22D3EE]/50 bg-[#0F2342]/75 text-white hover:bg-[#0F2342]/95'
-                    : 'border-slate-200 bg-white text-[#0F2342] hover:border-[#1D6BFF]/60 hover:bg-slate-50'
-                }`}
-              >
-                <span className="sm:hidden">{user.fullName.split(' ')[0]}</span>
-                <span className="hidden sm:inline">
-                  {user.fullName.split(' ')[0]} · {t.navProfile}
-                </span>
-                {unreadNotificationsCount > 0 ? ` (${unreadNotificationsCount})` : ''}
-              </button>
+              activePortal !== 'passenger' ? (
+                <div className="flex items-center gap-2 shrink-0">
+                  <div
+                    className={`hidden sm:flex flex-col items-end leading-tight px-2 ${
+                      useTransparentHeroNav ? 'text-white' : 'text-[#0F2342]'
+                    }`}
+                  >
+                    <span className="text-xs font-bold whitespace-nowrap">{user.fullName}</span>
+                    <span
+                      className={`text-[10px] font-semibold whitespace-nowrap ${
+                        useTransparentHeroNav ? 'text-[#22D3EE]' : 'text-[#065F46]'
+                      }`}
+                    >
+                      {getRoleDisplayLabel(user.role, language)}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className={`inline-flex items-center justify-center min-h-[40px] rounded-full border px-3.5 sm:px-4 py-1.5 text-xs font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#22D3EE] ${
+                      useTransparentHeroNav
+                        ? 'border-red-300/60 bg-red-950/60 text-white hover:bg-red-900/80'
+                        : 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100'
+                    }`}
+                  >
+                    {t.signOut || 'Sign Out'}
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActivePortal('passenger');
+                    setPassengerTab('profile');
+                  }}
+                  className={`inline-flex items-center justify-center min-h-[44px] rounded-full border px-3.5 sm:px-6 py-2 text-xs sm:text-sm font-semibold tracking-[0.1px] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer tabular-nums focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#22D3EE] ${
+                    useTransparentHeroNav
+                      ? 'border-[#22D3EE]/50 bg-[#0F2342]/75 text-white hover:bg-[#0F2342]/95'
+                      : 'border-slate-200 bg-white text-[#0F2342] hover:border-[#1D6BFF]/60 hover:bg-slate-50'
+                  }`}
+                >
+                  <span className="sm:hidden">{user.fullName.split(' ')[0]}</span>
+                  <span className="hidden sm:inline">
+                    {user.fullName.split(' ')[0]} · {t.navProfile}
+                  </span>
+                  {unreadNotificationsCount > 0 ? ` (${unreadNotificationsCount})` : ''}
+                </button>
+              )
             ) : (
               <button
                 type="button"
@@ -1561,10 +1600,13 @@ export default function App() {
                     <StationGateScanner
                       token={token}
                       canScan={true}
+                      canManageRecords={false}
+                      settings={station?.settings}
+                      language={language}
                       drivers={[]}
                       vehicles={[]}
                       companies={[]}
-                      agencyName={station?.settings.managingAgencyName || 'Adama City Transport Agency'}
+                      agencyName={getManagingAgencyName(station?.settings, language)}
                       onRefresh={() => {
                         fetchPublicStation();
                         fetchUserData();
@@ -1583,6 +1625,7 @@ export default function App() {
                       <AdminExitFeeManager
                         token={token}
                         language={language}
+                        settings={station?.settings}
                         canEditFees={false}
                       />
                       <AdminFinancePanel token={token} />
@@ -1607,6 +1650,7 @@ export default function App() {
                   user={user}
                   token={token}
                   t={t}
+                  language={language}
                   onRefreshPublic={fetchPublicStation}
                   onOpenNews={handleOpenNewsArticle}
                 />
@@ -1616,40 +1660,62 @@ export default function App() {
         ) : null}
       </main>
 
-      {/* Modern 4-Column Responsive Footer */}
-      <SiteFooter
-        language={language}
-        settings={station?.settings}
-        onLanguageChange={handleLanguageChange}
-        onNavigateHome={() => {
-          setActivePortal('passenger');
-          setPassengerTab('home');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        onNavigateCheckLive={() => {
-          setActivePortal('passenger');
-          setPassengerTab('check_home');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        onNavigateStation={() => {
-          setActivePortal('passenger');
-          setPassengerTab('station');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        onNavigateFares={() => {
-          setActivePortal('passenger');
-          setPassengerTab('station');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        onNavigateNews={() => handleOpenNewsArticle(undefined)}
-        onNavigateCities={() => {
-          setSelectedCitySlug(null);
-          setActivePortal('passenger');
-          setPassengerTab('cities');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        onOpenHelpSection={openHelpSection}
-      />
+      {/* Full Public Footer on Public Website Only; Thin One-Line Bar on Staff & Admin Dashboards */}
+      {activePortal === 'passenger' ? (
+        <SiteFooter
+          language={language}
+          settings={station?.settings}
+          onLanguageChange={handleLanguageChange}
+          onNavigateHome={() => {
+            setActivePortal('passenger');
+            setPassengerTab('home');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onNavigateCheckLive={() => {
+            setActivePortal('passenger');
+            setPassengerTab('check_home');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onNavigateStation={() => {
+            setActivePortal('passenger');
+            setPassengerTab('station');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onNavigateFares={() => {
+            setActivePortal('passenger');
+            setPassengerTab('station');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onNavigateNews={() => handleOpenNewsArticle(undefined)}
+          onNavigateCities={() => {
+            setSelectedCitySlug(null);
+            setActivePortal('passenger');
+            setPassengerTab('cities');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onOpenHelpSection={openHelpSection}
+        />
+      ) : (
+        <footer className="border-t border-slate-200 bg-white px-4 sm:px-6 lg:px-8 py-2.5 text-xs text-slate-600">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="font-semibold text-slate-900 truncate">
+                {getManagingAgencyName(station?.settings, language)}
+              </span>
+              <span className="text-slate-300">·</span>
+              <span className="font-mono text-[11px] text-slate-500">v2.4</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => openHelpSection('help_info')}
+              className="inline-flex items-center gap-1 font-semibold text-[#065F46] hover:underline cursor-pointer whitespace-nowrap"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+              <span>Help</span>
+            </button>
+          </div>
+        </footer>
+      )}
 
       {/* Mobile Install Prompt Banner & Offline Connectivity Indicator */}
       <PWAInstallButton variant="banner" />

@@ -25,8 +25,14 @@ import {
   formatTimeEAT,
   type InAppNotification,
   type QueueEntry,
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/driver/DriverPortal.tsx
 } from '@/lib/api';
 import type { QueueEntryStatus, TripStatus, UserAccount } from '@/types';
+=======
+} from '../lib/api';
+import { formatVehicleTypeAndLevel } from '../lib/vehicleLevels';
+import type { QueueEntryStatus, TripStatus, UserAccount } from '../types';
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/DriverPortal.tsx
 import { DriverWalletPanel } from './DriverWalletPanel';
 import { LogisticsWorkspace } from '@/features/parcels/LogisticsWorkspace';
 import { QrScannerModal } from '@/features/gate/QrScannerModal';
@@ -461,8 +467,13 @@ export const DriverPortal: React.FC<DriverPortalProps> = ({
           </p>
         </Card>
 
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/driver/DriverPortal.tsx
         <Card className="p-4 space-y-1.5">
           <span className="text-xs text-slate-500">Assigned Vehicle &amp; Route</span>
+=======
+        <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1.5">
+          <span className="text-xs text-slate-500">Assigned Vehicle &amp; Route (Agency-Controlled)</span>
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/DriverPortal.tsx
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-base font-bold font-mono text-slate-900">
               {workspace.vehicle?.registrationNumber || 'Unassigned'}
@@ -471,9 +482,26 @@ export const DriverPortal: React.FC<DriverPortalProps> = ({
           </div>
           <p className="text-xs text-slate-600">
             {workspace.vehicle?.vehicleCode ? `${workspace.vehicle.vehicleCode} · ` : ''}
-            {workspace.vehicle?.assignedRouteName || 'Unassigned Route'} · {workspace.vehicle?.capacity} seats
+            {workspace.vehicle
+              ? `${formatVehicleTypeAndLevel(workspace.vehicle.vehicleType, workspace.vehicle.vehicleLevel)} · `
+              : ''}
+            {workspace.driver.assignedRouteName || workspace.vehicle?.assignedRouteName || 'Unassigned Route'} · {workspace.vehicle?.capacity} seats
           </p>
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/driver/DriverPortal.tsx
         </Card>
+=======
+          <p className="text-[11px] text-slate-500">
+            Route assignments cannot be edited by drivers. To change your route, visit the Adama City Transport Agency office.
+          </p>
+          {workspace.driver.routeHistory && workspace.driver.routeHistory.length > 0 && (
+            <div className="mt-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-[11px] text-sky-950">
+              <strong>Latest Route Assignment Change:</strong>{' '}
+              {workspace.driver.routeHistory[0].oldRouteName} → <strong>{workspace.driver.routeHistory[0].newRouteName}</strong>
+              {' '} (Effective {workspace.driver.routeHistory[0].effectiveDate}) — {workspace.driver.routeHistory[0].reason}
+            </div>
+          )}
+        </div>
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/DriverPortal.tsx
 
         <Card className="p-4 space-y-1.5">
           <span className="text-xs text-slate-500">Browser GPS Status</span>
@@ -518,10 +546,7 @@ export const DriverPortal: React.FC<DriverPortalProps> = ({
                       <>
                         {' · '}
                         <span className="font-semibold text-[#065F46]">
-                          {workspace.vehicle.vehicleType}
-                          {workspace.vehicle.vehicleType === 'Minibus' && workspace.vehicle.vehicleLevel
-                            ? ` Level ${workspace.vehicle.vehicleLevel}`
-                            : ''}
+                          {formatVehicleTypeAndLevel(workspace.vehicle.vehicleType, workspace.vehicle.vehicleLevel)}
                         </span>
                       </>
                     )}

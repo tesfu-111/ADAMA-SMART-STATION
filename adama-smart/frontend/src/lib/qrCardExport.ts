@@ -1,5 +1,7 @@
 import QRCode from 'qrcode';
+import type { LanguageCode, StationSettings } from '../types';
 import type { GateVehicleSummary } from './api';
+import { formatVehicleTypeAndLevel } from './vehicleLevels';
 
 const CARD_WIDTH = 960;
 const CARD_HEIGHT = 560;
@@ -27,7 +29,8 @@ function drawRoundedRect(
 
 export async function renderVehicleQrCardCanvas(
   vehicle: GateVehicleSummary,
-  agencyName = 'Adama City Transport Agency'
+  agencyName = 'Adama City Transport Agency',
+  options?: { settings?: Partial<StationSettings>; language?: LanguageCode }
 ): Promise<HTMLCanvasElement> {
   const token = vehicle.qrToken || vehicle.qrPayload || vehicle.vehicleCode || vehicle.id;
   const qrCanvas = document.createElement('canvas');
@@ -137,8 +140,8 @@ export async function renderVehicleQrCardCanvas(
   drawField('Assigned Route', vehicle.assignedRouteName || `Adama → ${vehicle.destination || '—'}`, rightX, 282);
   drawField('Transport Operator', vehicle.companyName || 'Registered Operator', rightX, 342);
   drawField(
-    'Vehicle Spec & Capacity',
-    `${vehicle.vehicleType}${vehicle.vehicleType === 'Minibus' && vehicle.vehicleLevel ? ` (Level ${vehicle.vehicleLevel})` : ''} · ${vehicle.model} (${vehicle.capacity} seats)`,
+    'Vehicle Type & Level',
+    `${formatVehicleTypeAndLevel(vehicle.vehicleType, vehicle.vehicleLevel, options?.settings, options?.language || 'en')} · ${vehicle.model} (${vehicle.capacity} seats)`,
     rightX,
     402
   );
@@ -164,9 +167,10 @@ export async function renderVehicleQrCardCanvas(
 
 export async function downloadVehicleQrCardPng(
   vehicle: GateVehicleSummary,
-  agencyName = 'Adama City Transport Agency'
+  agencyName = 'Adama City Transport Agency',
+  options?: { settings?: Partial<StationSettings>; language?: LanguageCode }
 ): Promise<void> {
-  const canvas = await renderVehicleQrCardCanvas(vehicle, agencyName);
+  const canvas = await renderVehicleQrCardCanvas(vehicle, agencyName, options);
   const url = canvas.toDataURL('image/png');
   const a = document.createElement('a');
   a.href = url;
@@ -244,9 +248,10 @@ function buildSingleImagePdf(jpegBytes: Uint8Array, imgWidth: number, imgHeight:
 
 export async function downloadVehicleQrCardPdf(
   vehicle: GateVehicleSummary,
-  agencyName = 'Adama City Transport Agency'
+  agencyName = 'Adama City Transport Agency',
+  options?: { settings?: Partial<StationSettings>; language?: LanguageCode }
 ): Promise<void> {
-  const canvas = await renderVehicleQrCardCanvas(vehicle, agencyName);
+  const canvas = await renderVehicleQrCardCanvas(vehicle, agencyName, options);
   const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.94);
   const base64 = jpegDataUrl.split(',')[1] || '';
   const binary = atob(base64);

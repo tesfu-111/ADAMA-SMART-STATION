@@ -6,9 +6,11 @@ import type {
   ExitTicketVerificationResult,
   ExitTicketVerificationVerdict,
   UserRole,
+  VehicleLevel,
   WalletPaymentProvider,
   WalletTransaction,
 } from '../src/types';
+import { normalizeVehicleCategory } from '../src/lib/vehicleLevels';
 import { appendAudit, ensureDriverWallet, type StationDatabase } from './db';
 
 const FORBIDDEN_PAYMENT_FIELDS = new Set([
@@ -81,23 +83,45 @@ export function buildExitTicketQrPayload(
 export function resolveOfficialExitFee(
   db: StationDatabase,
   routeId: string,
-  vehicleType: string
+  vehicleType: string,
+  vehicleLevel?: VehicleLevel
 ): { feeEtb: number; ruleLabel: string; ruleId: string } {
-  const rules = db.exitFeeRules || [];
-  const routeRule = rules.find((r) => r.active && r.scope === 'route' && r.routeId === routeId);
+  const rules = (db.exitFeeRules || []).filter((r) => r.active);
+  const category = normalizeVehicleCategory(vehicleType);
+  const sameType = (rType?: string) => {
+    if (!rType) return false;
+    return (
+      rType.toLowerCase() === (vehicleType || '').toLowerCase() ||
+      normalizeVehicleCategory(rType) === category
+    );
+  };
+
+  if (vehicleLevel) {
+    const routeTypeLevelRule = rules.find(
+      (r) => r.scope === 'route' && r.routeId === routeId && r.vehicleLevel === vehicleLevel && (!r.vehicleType || sameType(r.vehicleType))
+    );
+    if (routeTypeLevelRule) {
+      return { feeEtb: roundEtb(routeTypeLevelRule.feeEtb), ruleLabel: routeTypeLevelRule.label, ruleId: routeTypeLevelRule.id };
+    }
+    const typeLevelRule = rules.find(
+      (r) => r.scope === 'vehicle_type' && sameType(r.vehicleType) && r.vehicleLevel === vehicleLevel
+    );
+    if (typeLevelRule) {
+      return { feeEtb: roundEtb(typeLevelRule.feeEtb), ruleLabel: typeLevelRule.label, ruleId: typeLevelRule.id };
+    }
+  }
+
+  const routeRule = rules.find((r) => r.scope === 'route' && r.routeId === routeId && !r.vehicleLevel);
   if (routeRule) {
     return { feeEtb: roundEtb(routeRule.feeEtb), ruleLabel: routeRule.label, ruleId: routeRule.id };
   }
   const typeRule = rules.find(
-    (r) =>
-      r.active &&
-      r.scope === 'vehicle_type' &&
-      (r.vehicleType || '').toLowerCase() === (vehicleType || '').toLowerCase()
+    (r) => r.scope === 'vehicle_type' && sameType(r.vehicleType) && !r.vehicleLevel
   );
   if (typeRule) {
     return { feeEtb: roundEtb(typeRule.feeEtb), ruleLabel: typeRule.label, ruleId: typeRule.id };
   }
-  const fallback = rules.find((r) => r.active && r.scope === 'default');
+  const fallback = rules.find((r) => r.scope === 'default');
   if (fallback) {
     return { feeEtb: roundEtb(fallback.feeEtb), ruleLabel: fallback.label, ruleId: fallback.id };
   }
@@ -221,6 +245,7 @@ export function verifyExitTicketOnRoad(
       ticketNumber: ticket.ticketNumber,
       plate: ticket.plate,
       vehicleType: ticket.vehicleType,
+      vehicleLevel: ticket.vehicleLevel,
       driverName: ticket.driverName,
       companyName: ticket.companyName,
       stationName: ticket.stationName,
@@ -331,6 +356,7 @@ export function chargeExitFeeAtomic(
     vehicleId: string;
     plate: string;
     vehicleType: string;
+    vehicleLevel?: VehicleLevel;
     companyId: string;
     companyName: string;
     routeId: string;
@@ -380,7 +406,12 @@ export function chargeExitFeeAtomic(
     }
   }
 
-  const { feeEtb, ruleLabel } = resolveOfficialExitFee(db, input.routeId, input.vehicleType);
+  const { feeEtb, ruleLabel } = resolveOfficialExitFee(
+    db,
+    input.routeId,
+    input.vehicleType,
+    input.vehicleLevel
+  );
   const wallet = ensureDriverWallet(db, input.driverId, input.driverName, input.badgeCode);
   const balanceBefore = roundEtb(wallet.balanceEtb);
   const nowIso = new Date().toISOString();
@@ -414,6 +445,7 @@ export function chargeExitFeeAtomic(
       vehicleId: input.vehicleId,
       plate: input.plate.toUpperCase(),
       vehicleType: input.vehicleType,
+      vehicleLevel: input.vehicleLevel,
       driverId: input.driverId,
       driverName: input.driverName,
       companyId: input.companyId,
@@ -523,6 +555,7 @@ export function chargeExitFeeAtomic(
     vehicleId: input.vehicleId,
     plate: input.plate.toUpperCase(),
     vehicleType: input.vehicleType,
+    vehicleLevel: input.vehicleLevel,
     driverId: input.driverId,
     driverName: input.driverName,
     companyId: input.companyId,
@@ -645,7 +678,14 @@ export function refundExitTicket(
 
 export function buildExitFeeCsv(
   tickets: ExitTicket[],
-  filters: { dateFrom?: string; dateTo?: string; plate?: string; company?: string }
+  filters: {
+    dateFrom?: string;
+    dateTo?: string;
+    plate?: string;
+    company?: string;
+    vehicleType?: string;
+    vehicleLevel?: string;
+  }
 ): string {
   const filtered = tickets.filter((t) => {
     if (filters.dateFrom && t.issuedAt < filters.dateFrom) return false;
@@ -655,6 +695,12 @@ export function buildExitFeeCsv(
     }
     if (filters.plate && !t.plate.toUpperCase().includes(filters.plate.trim().toUpperCase())) return false;
     if (filters.company && !t.companyName.toLowerCase().includes(filters.company.trim().toLowerCase())) return false;
+    if (filters.vehicleType && filters.vehicleType !== 'all') {
+      if (normalizeVehicleCategory(t.vehicleType) !== normalizeVehicleCategory(filters.vehicleType)) return false;
+    }
+    if (filters.vehicleLevel && filters.vehicleLevel !== 'all') {
+      if (String(t.vehicleLevel || '') !== String(filters.vehicleLevel)) return false;
+    }
     return true;
   });
 
@@ -667,6 +713,7 @@ export function buildExitFeeCsv(
     'Status',
     'Plate',
     'Vehicle Type',
+    'Vehicle Level',
     'Driver',
     'Company',
     'Destination',
@@ -681,7 +728,8 @@ export function buildExitFeeCsv(
       t.ticketNumber,
       t.status,
       t.plate,
-      t.vehicleType,
+      normalizeVehicleCategory(t.vehicleType),
+      t.vehicleLevel ? `Level ${t.vehicleLevel}` : '—',
       t.driverName,
       t.companyName,
       t.destination,
@@ -704,6 +752,7 @@ export function upsertExitFeeRule(
     label: string;
     scope: 'vehicle_type' | 'route' | 'default';
     vehicleType?: string;
+    vehicleLevel?: VehicleLevel;
     routeId?: string;
     routeName?: string;
     feeEtb: number;
@@ -720,7 +769,8 @@ export function upsertExitFeeRule(
     id,
     label: input.label.trim(),
     scope: input.scope,
-    vehicleType: input.scope === 'vehicle_type' ? input.vehicleType : undefined,
+    vehicleType: input.scope === 'default' ? undefined : input.vehicleType,
+    vehicleLevel: input.scope === 'default' ? undefined : input.vehicleLevel,
     routeId: input.scope === 'route' ? input.routeId : undefined,
     routeName: input.scope === 'route' ? input.routeName : undefined,
     feeEtb,
@@ -737,7 +787,7 @@ export function upsertExitFeeRule(
     'EXIT_FEE_RULE_SAVED',
     'ExitFeeRule',
     rule.id,
-    `Set exit fee "${rule.label}" (${rule.scope}) to ${rule.feeEtb.toFixed(2)} ETB (active=${rule.active}).`
+    `Set exit fee "${rule.label}" (${rule.scope}${rule.vehicleType ? ` · ${rule.vehicleType}` : ''}${rule.vehicleLevel ? ` · Level ${rule.vehicleLevel}` : ''}) to ${rule.feeEtb.toFixed(2)} ETB (active=${rule.active}).`
   );
   return rule;
 }

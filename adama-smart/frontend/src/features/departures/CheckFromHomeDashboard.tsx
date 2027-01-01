@@ -39,9 +39,17 @@ import {
   type PublicAvailableVehicle,
   type PublicScheduleView,
   type PublicStationBundle,
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/departures/CheckFromHomeDashboard.tsx
 } from '@/lib/api';
 import type { LanguageCode } from '@/types';
 import { CityStationMap } from '@/features/station-map/CityStationMap';
+=======
+} from '../lib/api';
+import { formatVehicleTypeAndLevel } from '../lib/vehicleLevels';
+import type { LanguageCode } from '../types';
+import { CityStationMap } from './CityStationMap';
+import { StatusText } from './StatusText';
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/CheckFromHomeDashboard.tsx
 
 export type LiveConnectionState = 'live' | 'connecting' | 'delayed';
 
@@ -162,8 +170,8 @@ export const CheckFromHomeDashboard: React.FC<CheckFromHomeDashboardProps> = ({
       if (cityScope !== 'all' && scope !== cityScope) return false;
       if (vehicleClass === 'minibus' && av.vehicleType !== 'Minibus') return false;
       if (vehicleClass === 'bus' && av.vehicleType === 'Minibus') return false;
-      if (vehicleClass !== 'bus' && minibusLevelFilter !== 'all') {
-        if (av.vehicleType !== 'Minibus' || String(av.vehicleLevel || 2) !== minibusLevelFilter) {
+      if (minibusLevelFilter !== 'all') {
+        if (String(av.vehicleLevel || 2) !== minibusLevelFilter) {
           return false;
         }
       }
@@ -246,8 +254,8 @@ export const CheckFromHomeDashboard: React.FC<CheckFromHomeDashboardProps> = ({
       const type = sch.vehicle?.vehicleType;
       if (vehicleClass === 'minibus' && type !== 'Minibus') return false;
       if (vehicleClass === 'bus' && type === 'Minibus') return false;
-      if (vehicleClass !== 'bus' && minibusLevelFilter !== 'all') {
-        if (type !== 'Minibus' || String(sch.vehicle?.vehicleLevel || 2) !== minibusLevelFilter) {
+      if (minibusLevelFilter !== 'all') {
+        if (String(sch.vehicle?.vehicleLevel || 2) !== minibusLevelFilter) {
           return false;
         }
       }
@@ -378,7 +386,7 @@ export const CheckFromHomeDashboard: React.FC<CheckFromHomeDashboardProps> = ({
       <section className="relative overflow-hidden bg-[#0B1F3A] text-white border border-slate-200 rounded-2xl min-h-[260px] sm:min-h-[320px] lg:min-h-[360px] flex flex-col justify-center p-6 sm:p-9 lg:p-10">
         {/* Full-Background Looping 3D Animation Video */}
         <video
-          src="/assets/media/Station_Hero_Green_Minibus_5aee96e1.mp4"
+          src="/assets/aistudio/Station_Hero_Green_Minibus_5aee96e1.mp4"
           autoPlay
           loop
           muted
@@ -466,7 +474,6 @@ export const CheckFromHomeDashboard: React.FC<CheckFromHomeDashboardProps> = ({
                     type="button"
                     onClick={() => {
                       setVehicleClass(key);
-                      if (key === 'bus') setMinibusLevelFilter('all');
                     }}
                   >
                     {lbl}
@@ -754,8 +761,7 @@ export const CheckFromHomeDashboard: React.FC<CheckFromHomeDashboardProps> = ({
                               <div className="min-w-0 space-y-0.5">
                                 <div className="flex flex-wrap items-center gap-1.5 text-xs">
                                   <span className="font-bold text-[#065F46]">
-                                    {av.vehicleType}
-                                    {av.vehicleType === 'Minibus' && av.vehicleLevel ? ` · Level ${av.vehicleLevel}` : ''}
+                                    {formatVehicleTypeAndLevel(av.vehicleType, av.vehicleLevel, station.settings, language)}
                                   </span>
                                   <span className="text-slate-300">·</span>
                                   <span className="font-mono font-bold text-slate-900 text-sm">
@@ -1052,10 +1058,7 @@ export const CheckFromHomeDashboard: React.FC<CheckFromHomeDashboardProps> = ({
                       <div className="min-w-0 space-y-0.5">
                         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
                           <span className="font-bold text-[#065F46]">
-                            {sch.vehicle?.vehicleType || 'Coach Bus'}
-                            {sch.vehicle?.vehicleType === 'Minibus' && sch.vehicle?.vehicleLevel
-                              ? ` · Level ${sch.vehicle.vehicleLevel}`
-                              : ''}
+                            {formatVehicleTypeAndLevel(sch.vehicle?.vehicleType || 'Bus', sch.vehicle?.vehicleLevel, station.settings, language)}
                           </span>
                           <span aria-hidden="true">·</span>
                           <span className="font-mono font-bold text-slate-900">
@@ -1197,8 +1200,7 @@ export const CheckFromHomeDashboard: React.FC<CheckFromHomeDashboardProps> = ({
                       {privacySafeIds ? act.publicVehicleRef : act.registrationNumber}
                     </span>
                     <span className="text-slate-500">
-                      {act.vehicleType}
-                      {act.vehicleType === 'Minibus' && act.vehicleLevel ? ` · Level ${act.vehicleLevel}` : ''} · {act.companyName}
+                      {formatVehicleTypeAndLevel(act.vehicleType, act.vehicleLevel, station.settings, language)} · {act.companyName}
                     </span>
                   </TableCell>
                   <TableCell>

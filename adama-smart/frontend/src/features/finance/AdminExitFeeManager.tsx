@@ -1,5 +1,6 @@
 import { Download, RefreshCw, RotateCcw, Wallet } from 'lucide-react';
 import React, { useCallback, useEffect, useState } from 'react';
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
 import {
   Button,
   Card,
@@ -15,17 +16,25 @@ import {
 } from '@/components/ui';
 import { apiRequest, formatDateTimeEAT, apiUrl } from '@/lib/api';
 import { getExitFeeStrings } from '@/i18n/exitFeeI18n';
+=======
+import { apiRequest, formatDateTimeEAT, apiUrl } from '../lib/api';
+import { getExitFeeStrings } from '../lib/exitFeeI18n';
+import { formatVehicleTypeAndLevel, getVehicleLevelLabel, VEHICLE_LEVEL_OPTIONS } from '../lib/vehicleLevels';
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminExitFeeManager.tsx
 import type {
   DriverWallet,
   ExitFeeRule,
   ExitTicket,
   LanguageCode,
+  StationSettings,
+  VehicleLevel,
   WalletTransaction,
 } from '@/types';
 
 interface AdminExitFeeManagerProps {
   token: string;
   language?: LanguageCode;
+  settings?: Partial<StationSettings>;
   canEditFees?: boolean;
 }
 
@@ -50,6 +59,7 @@ interface OverviewBundle {
 export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
   token,
   language = 'en',
+  settings,
   canEditFees = true,
 }) => {
   const s = getExitFeeStrings(language);
@@ -62,7 +72,8 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
   // Fee rule form
   const [ruleLabel, setRuleLabel] = useState('');
   const [ruleScope, setRuleScope] = useState<'vehicle_type' | 'route' | 'default'>('vehicle_type');
-  const [ruleVehicleType, setRuleVehicleType] = useState('Minibus');
+  const [ruleVehicleType, setRuleVehicleType] = useState<'Minibus' | 'Bus'>('Minibus');
+  const [ruleVehicleLevel, setRuleVehicleLevel] = useState<'' | '1' | '2' | '3'>('');
   const [ruleRouteId, setRuleRouteId] = useState('');
   const [ruleFee, setRuleFee] = useState('60');
 
@@ -79,6 +90,8 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
   const [dateTo, setDateTo] = useState('');
   const [filterPlate, setFilterPlate] = useState('');
   const [filterCompany, setFilterCompany] = useState('');
+  const [filterVehicleType, setFilterVehicleType] = useState<'all' | 'Minibus' | 'Bus'>('all');
+  const [filterVehicleLevel, setFilterVehicleLevel] = useState<'all' | '1' | '2' | '3'>('all');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -109,13 +122,15 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
         body: {
           label: ruleLabel.trim(),
           scope: ruleScope,
-          vehicleType: ruleScope === 'vehicle_type' ? ruleVehicleType : undefined,
+          vehicleType: ruleScope !== 'default' ? (ruleScope === 'vehicle_type' ? ruleVehicleType : ruleVehicleLevel ? ruleVehicleType : undefined) : undefined,
+          vehicleLevel: ruleScope !== 'default' && ruleVehicleLevel ? Number(ruleVehicleLevel) : undefined,
           routeId: ruleScope === 'route' ? ruleRouteId : undefined,
           feeEtb: Number(ruleFee),
           active: true,
         },
       });
       setRuleLabel('');
+      setRuleVehicleLevel('');
       setNotice('Exit fee rule saved and recorded in audit log.');
       await load();
     } catch (err) {
@@ -172,6 +187,8 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
     if (dateTo) params.set('dateTo', dateTo);
     if (filterPlate) params.set('plate', filterPlate);
     if (filterCompany) params.set('company', filterCompany);
+    if (filterVehicleType !== 'all') params.set('vehicleType', filterVehicleType);
+    if (filterVehicleLevel !== 'all') params.set('vehicleLevel', filterVehicleLevel);
     const res = await fetch(apiUrl(`/api/admin/exit-fees/report.csv?${params.toString()}`), {
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -278,11 +295,16 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
       {tab === 'rules' && (
         <Card className="p-4 sm:p-5 space-y-4">
           {canEditFees && (
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
             <form onSubmit={handleSaveRule} className="grid sm:grid-cols-5 gap-2.5 pb-4 border-b border-slate-200">
               <Input
+=======
+            <form onSubmit={handleSaveRule} className="grid sm:grid-cols-6 gap-2.5 pb-4 border-b border-slate-200">
+              <input
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminExitFeeManager.tsx
                 type="text"
                 required
-                placeholder="Rule label (e.g. Minibus Fee)"
+                placeholder="Rule label (e.g. Minibus Level 1 Fee)"
                 value={ruleLabel}
                 onChange={(e) => setRuleLabel(e.target.value)}
                 className="sm:col-span-2"
@@ -291,9 +313,10 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
                 value={ruleScope}
                 onChange={(e) => setRuleScope(e.target.value as 'vehicle_type' | 'route' | 'default')}
               >
-                <option value="vehicle_type">By Vehicle Type</option>
-                <option value="route">By Route</option>
+                <option value="vehicle_type">By Type &amp; Level</option>
+                <option value="route">By Route (+ Type/Level)</option>
                 <option value="default">Default</option>
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
               </Select>
               {ruleScope === 'vehicle_type' ? (
                 <Select
@@ -306,6 +329,11 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
                 </Select>
               ) : ruleScope === 'route' ? (
                 <Select
+=======
+              </select>
+              {ruleScope === 'route' ? (
+                <select
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminExitFeeManager.tsx
                   value={ruleRouteId}
                   onChange={(e) => setRuleRouteId(e.target.value)}
                 >
@@ -314,9 +342,38 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
                       {r.name}
                     </option>
                   ))}
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
                 </Select>
+=======
+                </select>
+              ) : ruleScope === 'vehicle_type' ? (
+                <select
+                  value={ruleVehicleType}
+                  onChange={(e) => setRuleVehicleType(e.target.value as 'Minibus' | 'Bus')}
+                  className="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white"
+                >
+                  <option value="Minibus">Minibus</option>
+                  <option value="Bus">Bus</option>
+                </select>
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminExitFeeManager.tsx
               ) : (
                 <Input disabled value="All vehicles" className="bg-slate-50" />
+              )}
+              {ruleScope !== 'default' ? (
+                <select
+                  value={ruleVehicleLevel}
+                  onChange={(e) => setRuleVehicleLevel(e.target.value as '' | '1' | '2' | '3')}
+                  className="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white"
+                >
+                  <option value="">All Levels</option>
+                  {VEHICLE_LEVEL_OPTIONS.map((lvl) => (
+                    <option key={lvl} value={String(lvl)}>
+                      {getVehicleLevelLabel(lvl, settings, language)}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input disabled value="All levels" className="px-3 py-2 border border-slate-200 rounded-lg text-xs bg-slate-50" />
               )}
               <div className="flex gap-2">
                 <Input
@@ -335,10 +392,24 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
                   Save
                 </Button>
               </div>
+              {ruleScope === 'route' && (
+                <div className="sm:col-span-6 flex items-center gap-2 text-xs text-slate-600">
+                  <span>Optional vehicle type for this route rule:</span>
+                  <select
+                    value={ruleVehicleType}
+                    onChange={(e) => setRuleVehicleType(e.target.value as 'Minibus' | 'Bus')}
+                    className="px-2.5 py-1 border border-slate-300 rounded-lg bg-white text-xs"
+                  >
+                    <option value="Minibus">Minibus</option>
+                    <option value="Bus">Bus</option>
+                  </select>
+                </div>
+              )}
             </form>
           )}
 
           <div className="overflow-x-auto">
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
             <Table>
               <TableHead>
                 <TableRow>
@@ -356,6 +427,38 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
                     <TableCell>{r.scope}</TableCell>
                     <TableCell>{r.routeName || r.vehicleType || 'Default'}</TableCell>
                     <TableCell className="font-mono font-bold text-[#0F2342]">
+=======
+            <table className="w-full text-xs text-left">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-500">
+                  <th className="py-2 pr-3">Rule</th>
+                  <th className="py-2 pr-3">Scope</th>
+                  <th className="py-2 pr-3">Target</th>
+                  <th className="py-2 pr-3">Type &amp; Level</th>
+                  <th className="py-2 pr-3">Fee (ETB)</th>
+                  <th className="py-2">Updated By</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(data?.rules || []).map((r) => (
+                  <tr key={r.id} className="border-b border-slate-100">
+                    <td className="py-2.5 pr-3 font-semibold text-slate-900">{r.label}</td>
+                    <td className="py-2.5 pr-3">{r.scope}</td>
+                    <td className="py-2.5 pr-3">{r.routeName || 'All Routes'}</td>
+                    <td className="py-2.5 pr-3">
+                      {r.vehicleType
+                        ? formatVehicleTypeAndLevel(
+                            r.vehicleType,
+                            r.vehicleLevel as VehicleLevel | undefined,
+                            settings,
+                            language
+                          )
+                        : r.vehicleLevel
+                        ? getVehicleLevelLabel(r.vehicleLevel as VehicleLevel, settings, language)
+                        : 'All Types'}
+                    </td>
+                    <td className="py-2.5 pr-3 font-mono font-bold text-[#0F2342]">
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminExitFeeManager.tsx
                       {r.feeEtb.toFixed(2)} ETB
                     </TableCell>
                     <TableCell className="text-slate-500">{r.updatedByName}</TableCell>
@@ -460,8 +563,16 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
                     <TableCell>
                       <strong className="font-mono">{t.plate}</strong>
                       <span className="block text-slate-500">{t.driverName}</span>
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
                     </TableCell>
                     <TableCell className="font-mono">
+=======
+                      <span className="block text-[10px] text-[#065F46]">
+                        {formatVehicleTypeAndLevel(t.vehicleType, t.vehicleLevel as VehicleLevel | undefined, settings, language)}
+                      </span>
+                    </td>
+                    <td className="py-2.5 pr-3 font-mono">
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminExitFeeManager.tsx
                       {t.feeEtb.toFixed(2)} ETB · {t.paymentMethod}
                     </TableCell>
                     <TableCell className="font-semibold">{t.status.toUpperCase()}</TableCell>
@@ -532,9 +643,15 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
       )}
 
       {tab === 'reports' && (
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
         <Card className="p-4 sm:p-5 space-y-3">
           <div className="grid sm:grid-cols-4 gap-3">
             <Input
+=======
+        <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div className="grid sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <input
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminExitFeeManager.tsx
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
@@ -557,6 +674,27 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
               value={filterCompany}
               onChange={(e) => setFilterCompany(e.target.value)}
             />
+            <select
+              value={filterVehicleType}
+              onChange={(e) => setFilterVehicleType(e.target.value as 'all' | 'Minibus' | 'Bus')}
+              className="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white"
+            >
+              <option value="all">All Types</option>
+              <option value="Minibus">Minibus</option>
+              <option value="Bus">Bus</option>
+            </select>
+            <select
+              value={filterVehicleLevel}
+              onChange={(e) => setFilterVehicleLevel(e.target.value as 'all' | '1' | '2' | '3')}
+              className="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white"
+            >
+              <option value="all">All Levels</option>
+              {VEHICLE_LEVEL_OPTIONS.map((lvl) => (
+                <option key={lvl} value={String(lvl)}>
+                  {getVehicleLevelLabel(lvl, settings, language)}
+                </option>
+              ))}
+            </select>
           </div>
           <Button
             type="button"

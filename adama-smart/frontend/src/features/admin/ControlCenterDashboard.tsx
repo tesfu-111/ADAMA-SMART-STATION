@@ -56,9 +56,21 @@ import {
   formatDateTimeEAT,
   formatTimeEAT,
   minutesAgo,
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/admin/ControlCenterDashboard.tsx
 } from '@/lib/api';
 import { getManagingAgencyName } from '@/lib/agency';
 import type { Driver, LanguageCode, ReportStatus, StationSettings, UserAccount, VerificationStatus } from '@/types';
+=======
+} from '../lib/api';
+import { getManagingAgencyName } from '../lib/agency';
+import {
+  formatVehicleTypeAndLevel,
+  getVehicleLevelLabel,
+  normalizeVehicleCategory,
+  VEHICLE_LEVEL_OPTIONS,
+} from '../lib/vehicleLevels';
+import type { Driver, LanguageCode, ReportStatus, StationSettings, UserAccount, VerificationStatus } from '../types';
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/ControlCenterDashboard.tsx
 import { AdminDashboard, type AdminSection } from './AdminDashboard';
 import { AdminExitFeeManager } from '@/features/finance/AdminExitFeeManager';
 import { AdminFinancePanel } from '@/features/finance/AdminFinancePanel';
@@ -171,12 +183,23 @@ export const ControlCenterDashboard: React.FC<ControlCenterDashboardProps> = ({
   const [reportNotes, setReportNotes] = useState<Record<string, string>>({});
   const [occupancyDrafts, setOccupancyDrafts] = useState<Record<string, string>>({});
 
+  const canManageRecords = user.role === 'station_admin' || user.role === 'super_admin';
+  const [fleetTypeFilter, setFleetTypeFilter] = useState<'all' | 'Minibus' | 'Bus'>('all');
+  const [fleetLevelFilter, setFleetLevelFilter] = useState<'all' | '1' | '2' | '3'>('all');
+  const [routeChangeDriver, setRouteChangeDriver] = useState<Driver | null>(null);
+  const [routeChangeForm, setRouteChangeForm] = useState({
+    newRouteId: '',
+    reason: '',
+    effectiveDate: new Date().toISOString().slice(0, 10),
+  });
+  const [routeHistoryDriver, setRouteHistoryDriver] = useState<Driver | null>(null);
+
   // Quick registration forms (only active if permissions.canManageFleetAndDrivers)
   const [showFleetForm, setShowFleetForm] = useState(false);
   const [busForm, setBusForm] = useState({
     registrationNumber: '',
     model: '',
-    vehicleType: 'Coach Bus',
+    vehicleType: 'Bus' as 'Minibus' | 'Bus',
     vehicleLevel: 2 as 1 | 2 | 3,
     companyId: 'cmp-1',
     capacity: 45,
@@ -400,7 +423,9 @@ export const ControlCenterDashboard: React.FC<ControlCenterDashboardProps> = ({
         : fleetStatusFilter === 'Verified'
         ? b.verificationStatus === 'Verified'
         : b.verificationStatus !== 'Verified';
-    return matchesQ && matchesStatus;
+    const matchesType = fleetTypeFilter === 'all' || normalizeVehicleCategory(b.vehicleType) === fleetTypeFilter;
+    const matchesLevel = fleetLevelFilter === 'all' || String(b.vehicleLevel || '') === fleetLevelFilter;
+    return matchesQ && matchesStatus && matchesType && matchesLevel;
   });
 
   const filteredDrivers = drivers.filter((d) => {
@@ -597,7 +622,8 @@ export const ControlCenterDashboard: React.FC<ControlCenterDashboardProps> = ({
                   <AdminExitFeeManager
                     token={token}
                     language={language}
-                    canEditFees={user.role === 'super_admin' || user.role === 'station_admin'}
+                    settings={settings}
+                    canEditFees={canManageRecords}
                   />
                   <AdminFinancePanel token={token} />
                 </>
@@ -653,6 +679,7 @@ export const ControlCenterDashboard: React.FC<ControlCenterDashboardProps> = ({
             user={user}
             token={token}
             t={t}
+            language={language}
             onRefreshPublic={() => {
               onRefreshPublic();
               loadControlCenter(false);
@@ -931,6 +958,9 @@ export const ControlCenterDashboard: React.FC<ControlCenterDashboardProps> = ({
           <StationGateScanner
             token={token}
             canScan={permissions.canManageSchedulesAndGates}
+            canManageRecords={canManageRecords}
+            settings={settings}
+            language={language}
             drivers={drivers}
             vehicles={buses}
             companies={bundle.companies}
@@ -1002,19 +1032,28 @@ export const ControlCenterDashboard: React.FC<ControlCenterDashboardProps> = ({
                   }}
                   className="p-4 rounded-xl bg-slate-50 border border-slate-200 grid sm:grid-cols-3 gap-3"
                 >
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/admin/ControlCenterDashboard.tsx
                   <Input required placeholder="Plate (OR-3-...)" value={busForm.registrationNumber} onChange={(e) => setBusForm({ ...busForm, registrationNumber: e.target.value })} className="font-mono" />
                   <Input required placeholder="Model (Yutong ZK6122)" value={busForm.model} onChange={(e) => setBusForm({ ...busForm, model: e.target.value })} />
                   <Select
                     value={busForm.vehicleType}
+=======
+                  <input required placeholder="Plate (OR-3-...)" value={busForm.registrationNumber} onChange={(e) => setBusForm({ ...busForm, registrationNumber: e.target.value })} className="px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white" />
+                  <input required placeholder="Model (Yutong ZK6122)" value={busForm.model} onChange={(e) => setBusForm({ ...busForm, model: e.target.value })} className="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white" />
+                  <select
+                    required
+                    value={normalizeVehicleCategory(busForm.vehicleType)}
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/ControlCenterDashboard.tsx
                     onChange={(e) => {
-                      const vt = e.target.value;
+                      const vt = e.target.value as 'Minibus' | 'Bus';
                       setBusForm({
                         ...busForm,
                         vehicleType: vt,
-                        capacity: vt === 'Minibus' ? 14 : vt === 'Mid-Bus' ? 28 : 45,
+                        capacity: vt === 'Minibus' ? 14 : 45,
                       });
                     }}
                   >
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/admin/ControlCenterDashboard.tsx
                     <option>Express Coach</option>
                     <option>Coach Bus</option>
                     <option>Mid-Bus</option>
@@ -1031,6 +1070,24 @@ export const ControlCenterDashboard: React.FC<ControlCenterDashboardProps> = ({
                     </Select>
                   )}
                   <Select value={busForm.companyId} onChange={(e) => setBusForm({ ...busForm, companyId: e.target.value })}>
+=======
+                    <option value="Bus">Bus</option>
+                    <option value="Minibus">Minibus</option>
+                  </select>
+                  <select
+                    required
+                    value={busForm.vehicleLevel}
+                    onChange={(e) => setBusForm({ ...busForm, vehicleLevel: Number(e.target.value) as 1 | 2 | 3 })}
+                    className="px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg bg-white"
+                  >
+                    {VEHICLE_LEVEL_OPTIONS.map((lvl) => (
+                      <option key={lvl} value={lvl}>
+                        {getVehicleLevelLabel(lvl, settings, language)}
+                      </option>
+                    ))}
+                  </select>
+                  <select value={busForm.companyId} onChange={(e) => setBusForm({ ...busForm, companyId: e.target.value })} className="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white">
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/ControlCenterDashboard.tsx
                     {bundle.companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </Select>
                   <Input type="number" min={8} max={75} required value={busForm.capacity} onChange={(e) => setBusForm({ ...busForm, capacity: Number(e.target.value) })} placeholder="Seats" />
@@ -1101,6 +1158,31 @@ export const ControlCenterDashboard: React.FC<ControlCenterDashboardProps> = ({
                     className="w-full pl-9"
                   />
                 </div>
+                {fleetTab === 'buses' && (
+                  <>
+                    <select
+                      value={fleetTypeFilter}
+                      onChange={(e) => setFleetTypeFilter(e.target.value as 'all' | 'Minibus' | 'Bus')}
+                      className="px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+                    >
+                      <option value="all">All Types</option>
+                      <option value="Minibus">Minibus</option>
+                      <option value="Bus">Bus</option>
+                    </select>
+                    <select
+                      value={fleetLevelFilter}
+                      onChange={(e) => setFleetLevelFilter(e.target.value as 'all' | '1' | '2' | '3')}
+                      className="px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+                    >
+                      <option value="all">All Levels</option>
+                      {VEHICLE_LEVEL_OPTIONS.map((lvl) => (
+                        <option key={lvl} value={String(lvl)}>
+                          {getVehicleLevelLabel(lvl, settings, language)}
+                        </option>
+                      ))}
+                    </select>
+                  </>
+                )}
                 <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
                   {(
                     [
@@ -1142,8 +1224,7 @@ export const ControlCenterDashboard: React.FC<ControlCenterDashboardProps> = ({
                           <TableCell>
                             <span className="font-mono font-bold text-slate-900 block">{bus.registrationNumber}</span>
                             <span className="text-slate-500">
-                              {bus.model} · {bus.vehicleType}
-                              {bus.vehicleType === 'Minibus' && bus.vehicleLevel ? ` · Level ${bus.vehicleLevel}` : ''} ({bus.year})
+                              {bus.model} · {formatVehicleTypeAndLevel(bus.vehicleType, bus.vehicleLevel, settings, language)} ({bus.year})
                             </span>
                           </TableCell>
                           <TableCell className="text-slate-800">{bus.companyName}</TableCell>
@@ -1256,6 +1337,7 @@ export const ControlCenterDashboard: React.FC<ControlCenterDashboardProps> = ({
                                   variant="success"
                                   size="sm"
                                   type="button"
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/admin/ControlCenterDashboard.tsx
                                   onClick={() => {
                                     setCopiedDriverQr(false);
                                     setQrDriver(drv);
@@ -1264,6 +1346,43 @@ export const ControlCenterDashboard: React.FC<ControlCenterDashboardProps> = ({
                                   <QrCode className="w-3 h-3" />
                                   <span>View QR</span>
                                 </Button>
+=======
+                                  onClick={() => setRouteHistoryDriver(drv)}
+                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-[11px] font-semibold cursor-pointer"
+                                >
+                                  History ({drv.routeHistory?.length || 0})
+                                </button>
+                                {canManageRecords && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setRouteChangeDriver(drv);
+                                      setRouteChangeForm({
+                                        newRouteId: drv.assignedRouteId || bundle.routes[0]?.id || '',
+                                        reason: '',
+                                        effectiveDate: new Date().toISOString().slice(0, 10),
+                                      });
+                                    }}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100 text-[11px] font-semibold cursor-pointer"
+                                  >
+                                    <RouteIcon className="w-3 h-3" />
+                                    <span>Change Route</span>
+                                  </button>
+                                )}
+                                {canManageRecords && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setCopiedDriverQr(false);
+                                      setQrDriver(drv);
+                                    }}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#065F46]/40 bg-emerald-50 text-[#065F46] hover:bg-emerald-100 text-[11px] font-semibold cursor-pointer"
+                                  >
+                                    <QrCode className="w-3 h-3" />
+                                    <span>View QR</span>
+                                  </button>
+                                )}
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/ControlCenterDashboard.tsx
                                 {permissions.canManageFleetAndDrivers &&
                                   (['Verified', 'Suspended'] as VerificationStatus[]).map((st) => (
                                     <Button
@@ -1790,6 +1909,108 @@ export const ControlCenterDashboard: React.FC<ControlCenterDashboardProps> = ({
             </div>
           </Card>
         </Modal>
+      )}
+      {/* Change Driver Route Modal */}
+      {routeChangeDriver && canManageRecords && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              await handleFleetMutation(
+                `/api/admin/drivers/${routeChangeDriver.id}/change-route`,
+                'POST',
+                {
+                  newRouteId: routeChangeForm.newRouteId,
+                  reason: routeChangeForm.reason.trim(),
+                  effectiveDate: routeChangeForm.effectiveDate,
+                },
+                `Route updated for ${routeChangeDriver.fullName}.`
+              );
+              setRouteChangeDriver(null);
+            }}
+            className="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl text-xs"
+          >
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+              <h3 className="text-base font-bold text-slate-900">Change Route · {routeChangeDriver.fullName}</h3>
+              <button type="button" onClick={() => setRouteChangeDriver(null)} className="p-1 rounded hover:bg-slate-100 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-slate-600">
+              Current Route: <strong>{routeChangeDriver.assignedRouteName || 'Unassigned'}</strong>. Only Station/Super Administrators may change a driver&rsquo;s route.
+            </p>
+            <label className="block space-y-1">
+              <span className="font-semibold text-slate-700">New Route *</span>
+              <select
+                required
+                value={routeChangeForm.newRouteId}
+                onChange={(e) => setRouteChangeForm({ ...routeChangeForm, newRouteId: e.target.value })}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"
+              >
+                {bundle.routes.map((rt) => (
+                  <option key={rt.id} value={rt.id}>{rt.name} ({rt.destination})</option>
+                ))}
+              </select>
+            </label>
+            <label className="block space-y-1">
+              <span className="font-semibold text-slate-700">Reason *</span>
+              <textarea
+                required
+                minLength={3}
+                rows={2}
+                placeholder="Official reason approved by Adama City Transport Agency..."
+                value={routeChangeForm.reason}
+                onChange={(e) => setRouteChangeForm({ ...routeChangeForm, reason: e.target.value })}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="font-semibold text-slate-700">Effective Date *</span>
+              <input
+                required
+                type="date"
+                value={routeChangeForm.effectiveDate}
+                onChange={(e) => setRouteChangeForm({ ...routeChangeForm, effectiveDate: e.target.value })}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+              />
+            </label>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setRouteChangeDriver(null)} className="px-4 py-2 border border-slate-300 rounded-lg font-semibold cursor-pointer">Cancel</button>
+              <button type="submit" className="px-4 py-2 bg-[#4FB3DA] text-[#0F2342] rounded-lg font-semibold cursor-pointer">Save Route Change</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Driver Route History Modal */}
+      {routeHistoryDriver && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl text-xs">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+              <h3 className="text-base font-bold text-slate-900">Route Assignment History · {routeHistoryDriver.fullName}</h3>
+              <button type="button" onClick={() => setRouteHistoryDriver(null)} className="p-1 rounded hover:bg-slate-100 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {(routeHistoryDriver.routeHistory || []).length === 0 ? (
+              <p className="text-slate-500 py-4 text-center">No route changes recorded for this driver yet.</p>
+            ) : (
+              <div className="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+                {(routeHistoryDriver.routeHistory || []).map((rh) => (
+                  <div key={rh.id} className="py-3 space-y-1">
+                    <p className="font-bold text-slate-900">
+                      {rh.oldRouteName} → <span className="text-[#065F46]">{rh.newRouteName}</span>
+                    </p>
+                    <p className="text-slate-600">Reason: {rh.reason}</p>
+                    <p className="text-[11px] text-slate-500 font-mono">
+                      Effective: {rh.effectiveDate} · Changed by {rh.changedByName} · {formatDateTimeEAT(rh.changedAt)}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       )}
     </div>
   );

@@ -37,6 +37,7 @@ import {
   verifyTotpCode,
 } from './server/totp';
 import { checkTranslateRateLimit, translateBatchServerSide } from './server/translate';
+import { normalizeVehicleCategory, normalizeVehicleLevelValue } from './src/lib/vehicleLevels';
 import {
   cleanText,
   detectImageExtensionByMagicBytes,
@@ -726,16 +727,8 @@ function normalizePlate(plate: string): string {
   return plate.replace(/[^A-Z0-9]/gi, '').toUpperCase();
 }
 
-function normalizeVehicleLevel(value: unknown, vehicleType?: string): VehicleLevel | undefined {
-  if (vehicleType && vehicleType !== 'Minibus') return undefined;
-  if (value === 1 || value === 2 || value === 3) return value;
-  const cleaned = String(value ?? '')
-    .trim()
-    .replace(/^level\s*/i, '');
-  if (cleaned === '1') return 1;
-  if (cleaned === '2') return 2;
-  if (cleaned === '3') return 3;
-  return undefined;
+function normalizeVehicleLevel(value: unknown, _vehicleType?: string): VehicleLevel | undefined {
+  return normalizeVehicleLevelValue(value);
 }
 
 function findMatchingTariff(
@@ -747,14 +740,16 @@ function findMatchingTariff(
 ): Tariff | undefined {
   const byRoute = tariffs.filter((t) => t.routeId === routeId);
   if (byRoute.length === 0) return undefined;
-  const byType = byRoute.filter((t) => t.vehicleType === vehicleType);
-  const candidates = byType.length > 0 ? byType : byRoute;
+  const targetCat = normalizeVehicleCategory(vehicleType);
+  const byExactType = byRoute.filter((t) => t.vehicleType === vehicleType);
+  const byCat = byRoute.filter((t) => normalizeVehicleCategory(t.vehicleType) === targetCat);
+  const candidates = byExactType.length > 0 ? byExactType : byCat.length > 0 ? byCat : byRoute;
   const byService = serviceType
     ? candidates.filter((t) => (t.serviceType || 'Standard') === serviceType)
     : candidates;
   const servicePool = byService.length > 0 ? byService : candidates;
 
-  if (vehicleType === 'Minibus' && vehicleLevel) {
+  if (vehicleLevel) {
     const exactLevel = servicePool.find((t) => t.vehicleLevel === vehicleLevel);
     if (exactLevel) return exactLevel;
     const anyServiceLevel = candidates.find((t) => t.vehicleLevel === vehicleLevel);
@@ -1425,7 +1420,7 @@ function buildPublicStationPayload(db: StationDatabase): PublicStationBundle {
           ['Scheduled', 'Boarding', 'Boarding Closed', 'Delayed'].includes(s.status)
       );
 
-    const resolvedVehicleLevel = v.vehicleType === 'Minibus' ? (v.vehicleLevel || 2) : undefined;
+    const resolvedVehicleLevel: VehicleLevel = v.vehicleLevel || (v.vehicleType === 'Minibus' ? 2 : 1);
     const matchedTariff = findMatchingTariff(
       db.tariffs,
       assignedRoute.id,
@@ -1753,7 +1748,7 @@ function buildPublicStationPayload(db: StationDatabase): PublicStationBundle {
       gateCheckpoint: l.gateCheckpoint,
       timestamp: l.timestamp,
       vehicleType: vehicle?.vehicleType || 'Coach Bus',
-      vehicleLevel: vehicle?.vehicleType === 'Minibus' ? (vehicle.vehicleLevel || 2) : undefined,
+      vehicleLevel: vehicle?.vehicleLevel || (vehicle?.vehicleType === 'Minibus' ? 2 : 1),
       registrationNumber: l.expectedPlate,
       publicVehicleRef: formatPublicVehicleRef(
         vehicle || { id: l.vehicleId, registrationNumber: l.expectedPlate, vehicleType: 'Coach Bus' },
@@ -2111,6 +2106,7 @@ async function bootstrapServer() {
 
     loginFailures.delete(acctKey);
 
+    // Require two-step verification (TOTP authenticator app) for agency administrators
     if (user.role === 'station_admin' || user.role === 'super_admin') {
       const challengeToken = crypto.randomBytes(24).toString('base64url');
       const existingSecret = decryptTotpSecret(user.totpSecret);
@@ -2150,6 +2146,7 @@ async function bootstrapServer() {
     res.json({ token, user: sanitizeUser(user) });
   });
 
+  // Step 2: Verify TOTP code for administrator sign-in (also completes first-time enrollment)
   app.post('/api/auth/2fa/verify', rateLimit(20, 60_000), (req, res) => {
     const { challengeToken, code } = req.body || {};
     if (typeof challengeToken !== 'string' || typeof code !== 'string') {
@@ -4121,7 +4118,7 @@ async function bootstrapServer() {
     const receiver = getOfficialReceiverAccount(db, normalizedProvider);
     if (!receiver) {
       res.status(400).json({
-        error: 'Official payment account details are not configured yet. Please contact Station Administration.',
+        error: 'Official payment account details are not configured yet. Please contact Adama City Transport Agency.',
       });
       return;
     }
@@ -5694,6 +5691,21 @@ async function bootstrapServer() {
       TotalScans: row.entries + row.exits,
     }));
 
+    const typeLvlAcc = new Map<string, { vehicleType: string; vehicleLevel?: number; entries: number; exits: number }>();
+    for (const l of periodLogs) {
+      const veh = vehicles.find((v) => v.id === l.vehicleId);
+      const cat = normalizeVehicleCategory(l.vehicleType || veh?.vehicleType);
+      const lvl = l.vehicleLevel || veh?.vehicleLevel;
+      const key = `${cat}|${lvl || ''}`;
+      const cur = typeLvlAcc.get(key) || { vehicleType: cat, vehicleLevel: lvl, entries: 0, exits: 0 };
+      if (l.direction === 'Entry') cur.entries += 1;
+      else cur.exits += 1;
+      typeLvlAcc.set(key, cur);
+    }
+    const byTypeAndLevel = Array.from(typeLvlAcc.values())
+      .map((row) => ({ ...row, total: row.entries + row.exits }))
+      .sort((a, b) => b.total - a.total);
+
     return {
       period,
       label: period === 'daily' ? 'Last 24 Hours (Daily)' : period === 'weekly' ? 'Last 7 Days (Weekly)' : 'Last 30 Days (Monthly)',
@@ -5706,6 +5718,7 @@ async function bootstrapServer() {
       rejectedCount: periodAttempts.length,
       chartSeries,
       byDestination,
+      byTypeAndLevel,
     };
   }
 
@@ -6779,6 +6792,63 @@ async function bootstrapServer() {
     let exitFeeMessage: string | undefined;
     let exitWalletBalanceAfter: number | undefined;
 
+    const todayIsoDate = new Date().toISOString().slice(0, 10);
+    if (resolvedDirection === 'Exit') {
+      const effectiveDate = driver?.assignedRouteEffectiveDate || vehicle.assignedRouteEffectiveDate;
+      if (effectiveDate && effectiveDate > todayIsoDate) {
+        const reason = `Exit blocked: Route change to ${assignedRoute.name} is scheduled to take effect on ${effectiveDate}. Only the agency administrator can activate or adjust route assignments.`;
+        const securityAttempt = recordSecurityAttempt('Blocked - Route Mismatch', reason);
+        return {
+          status: 409,
+          body: {
+            error: reason,
+            routeChangeBlocked: true,
+            barrierCommand: 'KEEP_CLOSED',
+            barrierStatus: triggerBarrierSignal(scannerDevice, 'KEEP_CLOSED', { reason }),
+            securityAttempt,
+          },
+        };
+      }
+      if (driver?.assignedRouteId && driver.assignedRouteId !== assignedRoute.id) {
+        const driverRt = db.routes.find((r) => r.id === driver!.assignedRouteId);
+        const reason = `Exit blocked: Driver ${driver.fullName} is assigned to ${driverRt?.name || driver.assignedRouteName || driver.assignedRouteId}, not ${assignedRoute.name}. An administrator must save the route change before exiting on a new route.`;
+        const securityAttempt = recordSecurityAttempt('Blocked - Route Mismatch', reason);
+        return {
+          status: 409,
+          body: {
+            error: reason,
+            routeChangeBlocked: true,
+            barrierCommand: 'KEEP_CLOSED',
+            barrierStatus: triggerBarrierSignal(scannerDevice, 'KEEP_CLOSED', { reason }),
+            securityAttempt,
+          },
+        };
+      }
+    }
+
+    let routeChangeNotice:
+      | {
+          oldRouteName: string;
+          newRouteName: string;
+          reason: string;
+          effectiveDate: string;
+          changedByName: string;
+          changedAt: string;
+        }
+      | undefined;
+    if (resolvedDirection === 'Entry' && driver?.routeNoticePending && driver.routeHistory && driver.routeHistory.length > 0) {
+      const latestChange = driver.routeHistory[0];
+      routeChangeNotice = {
+        oldRouteName: latestChange.oldRouteName,
+        newRouteName: latestChange.newRouteName,
+        reason: latestChange.reason,
+        effectiveDate: latestChange.effectiveDate,
+        changedByName: latestChange.changedByName,
+        changedAt: latestChange.changedAt,
+      };
+      driver.routeNoticePending = false;
+    }
+
     if (resolvedDirection === 'Exit' && !syncedOffline) {
       const rawManualMethod =
         typeof input.manualPaymentMethod === 'string' &&
@@ -6796,6 +6866,7 @@ async function bootstrapServer() {
           vehicleId: vehicle.id,
           plate: vehicle.registrationNumber,
           vehicleType: vehicle.vehicleType || 'Minibus',
+          vehicleLevel: vehicle.vehicleLevel || (vehicle.vehicleType === 'Minibus' ? 2 : 1),
           companyId: company.id,
           companyName: company.name,
           routeId: assignedRoute.id,
@@ -6953,6 +7024,8 @@ async function bootstrapServer() {
       badgeCode: driver?.badgeCode || vehicle.vehicleCode || '',
       vehicleId: vehicle.id,
       vehicleCode: vehicle.vehicleCode,
+      vehicleType: normalizeVehicleCategory(vehicle.vehicleType),
+      vehicleLevel: vehicle.vehicleLevel || (vehicle.vehicleType === 'Minibus' ? 2 : 1),
       expectedPlate: vehicle.registrationNumber,
       companyId: company.id,
       companyName: company.name,
@@ -7024,6 +7097,7 @@ async function bootstrapServer() {
       barrierCommandRecord: barrierResult.barrierCommandRecord,
       exitTicket: exitFeeTicket,
       exitFeeMessage,
+      routeChangeNotice,
     };
     if (idempotencyKey) {
       gateIdempotencyCache.set(idempotencyKey, {
@@ -7810,8 +7884,8 @@ async function bootstrapServer() {
     });
   });
 
-  // Vehicles CRUD, Route Assignment, QR Generation & Verification
-  app.post('/api/admin/vehicles', requireRoles('station_admin', 'company_admin', 'super_admin'), (req: AuthedRequest, res) => {
+  // Vehicles CRUD, Route Assignment, QR Generation & Verification (Strictly Station Admin & Super Admin)
+  app.post('/api/admin/vehicles', requireRoles('station_admin', 'super_admin'), (req: AuthedRequest, res) => {
     const db = getDb();
     const {
       registrationNumber,
@@ -7833,9 +7907,18 @@ async function bootstrapServer() {
       driverLicenseExpiry,
     } = req.body || {};
 
-    const targetCompanyId = req.currentUser!.role === 'company_admin' ? req.currentUser!.companyId : companyId;
-    if (!registrationNumber || !targetCompanyId || !capacity || !model) {
+    if (!registrationNumber || !companyId || !capacity || !model) {
       res.status(400).json({ error: 'Registration number, company, model, and capacity are required.' });
+      return;
+    }
+    const rawType = String(vehicleType ?? '').trim();
+    if (rawType !== 'Minibus' && rawType !== 'Bus') {
+      res.status(400).json({ error: 'Vehicle type is required and must be either Minibus or Bus.' });
+      return;
+    }
+    const resolvedVehicleLevel = normalizeVehicleLevelValue(vehicleLevel);
+    if (!resolvedVehicleLevel) {
+      res.status(400).json({ error: 'Vehicle level is required and must be Level 1, Level 2, or Level 3.' });
       return;
     }
     const cleanReg = String(registrationNumber).trim().toUpperCase();
@@ -7859,19 +7942,15 @@ async function bootstrapServer() {
     const resolvedDest =
       typeof destination === 'string' && destination.trim()
         ? destination.trim()
-        : matchedRoute?.destination || 'Addis Ababa';
-    const resolvedVehicleType = vehicleType || 'Minibus';
-    const resolvedVehicleLevel =
-      resolvedVehicleType === 'Minibus'
-        ? normalizeVehicleLevel(vehicleLevel, resolvedVehicleType) || 2
-        : undefined;
+        : matchedRoute?.destination || 'Mojo';
 
+    const nowIso = new Date().toISOString();
     const vehicle: Vehicle = {
       id: `veh-${crypto.randomUUID().slice(0, 8)}`,
       registrationNumber: cleanReg,
-      vehicleType: resolvedVehicleType,
+      vehicleType: rawType,
       vehicleLevel: resolvedVehicleLevel,
-      companyId: targetCompanyId,
+      companyId,
       capacity: Math.max(1, Math.min(80, Number(capacity))),
       model: String(model).trim(),
       year: Number(year) || 2025,
@@ -7882,9 +7961,9 @@ async function bootstrapServer() {
       insurancePolicy: String(insurancePolicy || 'PENDING-POLICY').trim(),
       insuranceExpiry: String(insuranceExpiry || '2027-01-01'),
       documentRef: `reg_${cleanReg.toLowerCase()}.pdf`,
-      verificationStatus: (req.currentUser!.role === 'company_admin' ? 'Pending' : 'Verified') as VerificationStatus,
+      verificationStatus: 'Verified',
       stationPresenceStatus: 'Waiting to Enter',
-      createdAt: new Date().toISOString(),
+      createdAt: nowIso,
     };
     ensureVehicleIdentity(vehicle, db.routes, db.vehicles.length + 1);
     db.vehicles.unshift(vehicle);
@@ -7894,6 +7973,8 @@ async function bootstrapServer() {
       const existingDriver = db.drivers.find((d) => d.id === driverId.trim());
       if (existingDriver) {
         existingDriver.assignedVehicleId = vehicle.id;
+        existingDriver.assignedRouteId = vehicle.assignedRouteId;
+        existingDriver.assignedRouteName = vehicle.assignedRouteName;
         ensureDriverBadge(existingDriver, db.vehicles, db.companies);
         linkedDriver = existingDriver;
       }
@@ -7904,10 +7985,13 @@ async function bootstrapServer() {
         phone: typeof driverPhone === 'string' && driverPhone.trim() ? driverPhone.trim() : '+251 911 000 000',
         licenseNumber: driverLicenseNumber.trim().toUpperCase(),
         licenseExpiry: typeof driverLicenseExpiry === 'string' && driverLicenseExpiry ? driverLicenseExpiry : '2028-06-01',
-        companyId: targetCompanyId,
+        companyId,
         assignedVehicleId: vehicle.id,
-        verificationStatus: (req.currentUser!.role === 'company_admin' ? 'Pending' : 'Verified') as VerificationStatus,
-        createdAt: new Date().toISOString(),
+        assignedRouteId: vehicle.assignedRouteId,
+        assignedRouteName: vehicle.assignedRouteName,
+        routeHistory: [],
+        verificationStatus: 'Verified' as VerificationStatus,
+        createdAt: nowIso,
       };
       ensureDriverBadge(newDriver, db.vehicles, db.companies);
       db.drivers.unshift(newDriver);
@@ -7920,44 +8004,128 @@ async function bootstrapServer() {
       'VEHICLE_REGISTERED',
       'Vehicle',
       vehicle.registrationNumber,
-      `Registered ${vehicle.vehicleCode} (${vehicle.model}, ${vehicle.capacity} seats) on route ${vehicle.assignedRouteName}.`
+      `Registered ${vehicle.vehicleCode} (${vehicle.vehicleType} Level ${vehicle.vehicleLevel}, ${vehicle.model}, ${vehicle.capacity} seats) on route ${vehicle.assignedRouteName} with permanent QR v${vehicle.qrVersion || 1}.`
     );
     saveDb(db);
     res.status(201).json({ vehicle, driver: linkedDriver });
   });
 
-  app.patch('/api/admin/vehicles/:id', requireRoles('station_admin', 'company_admin', 'super_admin'), (req: AuthedRequest, res) => {
+  app.patch('/api/admin/vehicles/:id', requireRoles('station_admin', 'super_admin'), (req: AuthedRequest, res) => {
     const db = getDb();
     const vehicle = db.vehicles.find((v) => v.id === req.params.id);
     if (!vehicle) {
       res.status(404).json({ error: 'Vehicle not found.' });
       return;
     }
-    if (req.currentUser!.role === 'company_admin' && vehicle.companyId !== req.currentUser!.companyId) {
-      res.status(403).json({ error: 'Cannot edit vehicles outside your transport company.' });
-      return;
+    const {
+      assignedRouteId,
+      destination,
+      startingStation,
+      capacity,
+      driverId,
+      vehicleType,
+      vehicleLevel,
+      model,
+      reason,
+      effectiveDate,
+    } = req.body || {};
+
+    if (vehicleType !== undefined) {
+      const vt = String(vehicleType).trim();
+      if (vt !== 'Minibus' && vt !== 'Bus') {
+        res.status(400).json({ error: 'Vehicle type must be either Minibus or Bus.' });
+        return;
+      }
+      vehicle.vehicleType = vt;
     }
-    const { assignedRouteId, destination, startingStation, capacity, driverId, vehicleLevel } = req.body || {};
-    if (typeof assignedRouteId === 'string' && assignedRouteId) {
-      const rt = db.routes.find((r) => r.id === assignedRouteId);
-      if (rt) {
-        vehicle.assignedRouteId = rt.id;
-        vehicle.assignedRouteName = rt.name;
-        vehicle.destination = rt.destination;
+    if (vehicleLevel !== undefined) {
+      const nextLevel = normalizeVehicleLevelValue(vehicleLevel);
+      if (!nextLevel) {
+        res.status(400).json({ error: 'Vehicle level must be Level 1, Level 2, or Level 3.' });
+        return;
+      }
+      vehicle.vehicleLevel = nextLevel;
+    }
+    if (typeof model === 'string' && model.trim()) {
+      vehicle.model = model.trim();
+    }
+
+    const oldRouteId = vehicle.assignedRouteId;
+    const oldRouteName = vehicle.assignedRouteName || (vehicle.destination ? `Adama → ${vehicle.destination}` : 'Unassigned');
+    let nextRouteObj: typeof db.routes[number] | undefined;
+    if (typeof assignedRouteId === 'string' && assignedRouteId && assignedRouteId !== oldRouteId) {
+      nextRouteObj = db.routes.find((r) => r.id === assignedRouteId);
+      if (!nextRouteObj) {
+        res.status(404).json({ error: 'Selected route not found.' });
+        return;
       }
     }
-    if (typeof destination === 'string' && destination.trim()) {
-      vehicle.destination = destination.trim();
+    const isRouteChanging = Boolean(
+      nextRouteObj ||
+        (typeof destination === 'string' && destination.trim() && destination.trim().toLowerCase() !== (vehicle.destination || '').toLowerCase())
+    );
+    if (isRouteChanging) {
+      const cleanReason = typeof reason === 'string' ? reason.trim() : '';
+      const cleanDate = typeof effectiveDate === 'string' ? effectiveDate.trim() : '';
+      if (cleanReason.length < 3) {
+        res.status(400).json({ error: 'A reason (at least 3 characters) is required when changing a route.' });
+        return;
+      }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(cleanDate)) {
+        res.status(400).json({ error: 'A valid effective date (YYYY-MM-DD) is required when changing a route.' });
+        return;
+      }
+      if (nextRouteObj) {
+        vehicle.assignedRouteId = nextRouteObj.id;
+        vehicle.assignedRouteName = nextRouteObj.name;
+        vehicle.destination = nextRouteObj.destination;
+      } else if (typeof destination === 'string' && destination.trim()) {
+        vehicle.destination = destination.trim();
+        const matchByDest = db.routes.find((r) => r.destination.toLowerCase() === vehicle.destination!.toLowerCase());
+        if (matchByDest) {
+          vehicle.assignedRouteId = matchByDest.id;
+          vehicle.assignedRouteName = matchByDest.name;
+        }
+      }
+      vehicle.assignedRouteEffectiveDate = cleanDate;
+
+      const nowIso = new Date().toISOString();
+      const linkedDrivers = db.drivers.filter((d) => d.assignedVehicleId === vehicle.id);
+      for (const drv of linkedDrivers) {
+        if (!Array.isArray(drv.routeHistory)) drv.routeHistory = [];
+        drv.routeHistory.unshift({
+          id: `rth-${crypto.randomUUID().slice(0, 8)}`,
+          oldRouteId,
+          oldRouteName,
+          newRouteId: vehicle.assignedRouteId || '',
+          newRouteName: vehicle.assignedRouteName || `Adama → ${vehicle.destination}`,
+          reason: cleanReason,
+          effectiveDate: cleanDate,
+          changedById: req.currentUser!.id,
+          changedByName: req.currentUser!.fullName,
+          changedByRole: req.currentUser!.role,
+          changedAt: nowIso,
+        });
+        drv.assignedRouteId = vehicle.assignedRouteId;
+        drv.assignedRouteName = vehicle.assignedRouteName;
+        drv.assignedRouteEffectiveDate = cleanDate;
+        drv.routeNoticePending = true;
+      }
+      appendAudit(
+        db,
+        { id: req.currentUser!.id, name: req.currentUser!.fullName, role: req.currentUser!.role },
+        'DRIVER_ROUTE_CHANGED',
+        'Vehicle',
+        vehicle.registrationNumber,
+        `Route changed from "${oldRouteName}" to "${vehicle.assignedRouteName}" effective ${cleanDate}. Reason: ${cleanReason}.`
+      );
     }
+
     if (typeof startingStation === 'string' && startingStation.trim()) {
       vehicle.startingStation = startingStation.trim();
     }
     if (capacity !== undefined) {
       vehicle.capacity = Math.max(1, Math.min(80, Number(capacity)));
-    }
-    if (vehicle.vehicleType === 'Minibus' && vehicleLevel !== undefined) {
-      const nextLevel = normalizeVehicleLevel(vehicleLevel, vehicle.vehicleType);
-      if (nextLevel) vehicle.vehicleLevel = nextLevel;
     }
     // Preserve permanent cryptographic qrToken across route/capacity edits
     ensureVehicleIdentity(vehicle, db.routes);
@@ -7972,6 +8140,8 @@ async function bootstrapServer() {
         const targetDrv = db.drivers.find((d) => d.id === driverId);
         if (targetDrv) {
           targetDrv.assignedVehicleId = vehicle.id;
+          targetDrv.assignedRouteId = vehicle.assignedRouteId;
+          targetDrv.assignedRouteName = vehicle.assignedRouteName;
           ensureDriverBadge(targetDrv, db.vehicles, db.companies);
         }
       }
@@ -7982,10 +8152,32 @@ async function bootstrapServer() {
       'VEHICLE_UPDATED',
       'Vehicle',
       vehicle.registrationNumber,
-      `Updated route assignment to ${vehicle.assignedRouteName}.`
+      `Updated vehicle (${vehicle.vehicleType} Level ${vehicle.vehicleLevel || 1}, ${vehicle.capacity} seats, route ${vehicle.assignedRouteName}).`
     );
     saveDb(db);
     res.json({ vehicle });
+  });
+
+  app.post('/api/admin/vehicles/:id/log-qr-action', requireRoles('station_admin', 'super_admin'), (req: AuthedRequest, res) => {
+    const db = getDb();
+    const vehicle = db.vehicles.find((v) => v.id === req.params.id);
+    if (!vehicle) {
+      res.status(404).json({ error: 'Vehicle not found.' });
+      return;
+    }
+    const rawAction = String(req.body?.action || 'PRINT').toUpperCase();
+    const allowed = new Set(['ISSUE', 'PRINT', 'DOWNLOAD_PNG', 'DOWNLOAD_PDF', 'COPY_TOKEN']);
+    const action = allowed.has(rawAction) ? rawAction : 'PRINT';
+    appendAudit(
+      db,
+      { id: req.currentUser!.id, name: req.currentUser!.fullName, role: req.currentUser!.role },
+      `VEHICLE_QR_${action}`,
+      'Vehicle',
+      vehicle.registrationNumber,
+      `QR card action "${action}" on ${vehicle.vehicleCode || vehicle.id} (v${vehicle.qrVersion || 1}).`
+    );
+    saveDb(db);
+    res.json({ ok: true });
   });
 
   app.post('/api/admin/vehicles/:id/revoke-qr', requireRoles('station_admin', 'super_admin'), (req: AuthedRequest, res) => {
@@ -8059,31 +8251,215 @@ async function bootstrapServer() {
     res.json({ vehicle });
   });
 
-  // Drivers CRUD & Verification
-  app.post('/api/admin/drivers', requireRoles('station_admin', 'company_admin', 'super_admin'), (req: AuthedRequest, res) => {
+  // Drivers CRUD, Verification, Route Assignment & QR Actions (Strictly Station Admin & Super Admin)
+  app.post('/api/admin/drivers', requireRoles('station_admin', 'super_admin'), (req: AuthedRequest, res) => {
     const db = getDb();
-    const { fullName, phone, licenseNumber, licenseExpiry, companyId, assignedVehicleId } = req.body || {};
-    const targetCompanyId = req.currentUser!.role === 'company_admin' ? req.currentUser!.companyId : companyId;
-    if (!fullName || !phone || !licenseNumber || !targetCompanyId) {
+    const { fullName, phone, licenseNumber, licenseExpiry, companyId, assignedVehicleId, assignedRouteId } = req.body || {};
+    if (!fullName || !phone || !licenseNumber || !companyId) {
       res.status(400).json({ error: 'Driver name, phone, license number, and company are required.' });
       return;
     }
+    const veh = assignedVehicleId ? db.vehicles.find((v) => v.id === assignedVehicleId) : undefined;
+    const rt = assignedRouteId
+      ? db.routes.find((r) => r.id === assignedRouteId)
+      : veh?.assignedRouteId
+      ? db.routes.find((r) => r.id === veh.assignedRouteId)
+      : undefined;
+
     const driver = {
       id: `drv-${crypto.randomUUID().slice(0, 8)}`,
       fullName: String(fullName).trim(),
       phone: String(phone).trim(),
       licenseNumber: String(licenseNumber).trim().toUpperCase(),
       licenseExpiry: String(licenseExpiry || '2028-01-01'),
-      companyId: targetCompanyId,
-      assignedVehicleId: assignedVehicleId || undefined,
-      verificationStatus: (req.currentUser!.role === 'company_admin' ? 'Pending' : 'Verified') as VerificationStatus,
+      companyId,
+      assignedVehicleId: veh?.id || undefined,
+      assignedRouteId: rt?.id || veh?.assignedRouteId,
+      assignedRouteName: rt?.name || veh?.assignedRouteName,
+      routeHistory: [],
+      verificationStatus: 'Verified' as VerificationStatus,
       createdAt: new Date().toISOString(),
     };
     ensureDriverBadge(driver, db.vehicles, db.companies);
     db.drivers.unshift(driver);
-    appendAudit(db, { id: req.currentUser!.id, name: req.currentUser!.fullName, role: req.currentUser!.role }, 'DRIVER_REGISTERED', 'Driver', driver.licenseNumber, `Registered driver ${driver.fullName}.`);
+    appendAudit(
+      db,
+      { id: req.currentUser!.id, name: req.currentUser!.fullName, role: req.currentUser!.role },
+      'DRIVER_REGISTERED',
+      'Driver',
+      driver.licenseNumber,
+      `Registered driver ${driver.fullName} (QR Badge ${(driver as { badgeCode?: string }).badgeCode || '—'}, route ${driver.assignedRouteName || 'Unassigned'}).`
+    );
     saveDb(db);
     res.status(201).json({ driver });
+  });
+
+  app.patch('/api/admin/drivers/:id', requireRoles('station_admin', 'super_admin'), (req: AuthedRequest, res) => {
+    const db = getDb();
+    const driver = db.drivers.find((d) => d.id === req.params.id);
+    if (!driver) {
+      res.status(404).json({ error: 'Driver not found.' });
+      return;
+    }
+    const { fullName, phone, licenseNumber, licenseExpiry, companyId, assignedRouteId, destination } = req.body || {};
+    if (assignedRouteId !== undefined || destination !== undefined) {
+      res.status(400).json({
+        error: 'To change a driver route, use the Change Route action with a required reason and effective date.',
+      });
+      return;
+    }
+    if (typeof fullName === 'string' && fullName.trim()) driver.fullName = fullName.trim();
+    if (typeof phone === 'string' && phone.trim()) driver.phone = phone.trim();
+    if (typeof licenseNumber === 'string' && licenseNumber.trim()) {
+      driver.licenseNumber = licenseNumber.trim().toUpperCase();
+    }
+    if (typeof licenseExpiry === 'string' && licenseExpiry.trim()) {
+      driver.licenseExpiry = licenseExpiry.trim();
+    }
+    if (typeof companyId === 'string' && companyId.trim()) {
+      driver.companyId = companyId.trim();
+    }
+    appendAudit(
+      db,
+      { id: req.currentUser!.id, name: req.currentUser!.fullName, role: req.currentUser!.role },
+      'DRIVER_UPDATED',
+      'Driver',
+      driver.licenseNumber,
+      `Updated driver record for ${driver.fullName}.`
+    );
+    saveDb(db);
+    res.json({ driver });
+  });
+
+  app.post('/api/admin/drivers/:id/change-route', requireRoles('station_admin', 'super_admin'), (req: AuthedRequest, res) => {
+    const db = getDb();
+    const driver = db.drivers.find((d) => d.id === req.params.id);
+    if (!driver) {
+      res.status(404).json({ error: 'Driver not found.' });
+      return;
+    }
+    const { newRouteId, reason, effectiveDate } = req.body || {};
+    if (typeof newRouteId !== 'string' || !newRouteId.trim()) {
+      res.status(400).json({ error: 'Select the new destination route.' });
+      return;
+    }
+    const newRoute = db.routes.find((r) => r.id === newRouteId.trim());
+    if (!newRoute || newRoute.status !== 'Active') {
+      res.status(404).json({ error: 'Selected route was not found or is inactive.' });
+      return;
+    }
+    const cleanReason = typeof reason === 'string' ? reason.trim() : '';
+    if (cleanReason.length < 3) {
+      res.status(400).json({ error: 'A reason (at least 3 characters) is required to change a driver route.' });
+      return;
+    }
+    const cleanDate = typeof effectiveDate === 'string' ? effectiveDate.trim() : '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(cleanDate)) {
+      res.status(400).json({ error: 'A valid effective date (YYYY-MM-DD) is required.' });
+      return;
+    }
+
+    const assignedVeh = driver.assignedVehicleId
+      ? db.vehicles.find((v) => v.id === driver.assignedVehicleId)
+      : undefined;
+    const oldRouteId = driver.assignedRouteId || assignedVeh?.assignedRouteId;
+    const oldRouteName =
+      driver.assignedRouteName ||
+      assignedVeh?.assignedRouteName ||
+      (assignedVeh?.destination ? `Adama → ${assignedVeh.destination}` : 'Unassigned');
+
+    if (oldRouteId === newRoute.id && oldRouteName === newRoute.name) {
+      res.status(400).json({ error: `Driver is already assigned to ${newRoute.name}.` });
+      return;
+    }
+
+    const nowIso = new Date().toISOString();
+    const record = {
+      id: `rth-${crypto.randomUUID().slice(0, 8)}`,
+      oldRouteId,
+      oldRouteName,
+      newRouteId: newRoute.id,
+      newRouteName: newRoute.name,
+      reason: cleanReason,
+      effectiveDate: cleanDate,
+      changedById: req.currentUser!.id,
+      changedByName: req.currentUser!.fullName,
+      changedByRole: req.currentUser!.role,
+      changedAt: nowIso,
+    };
+    if (!Array.isArray(driver.routeHistory)) driver.routeHistory = [];
+    driver.routeHistory.unshift(record);
+    driver.assignedRouteId = newRoute.id;
+    driver.assignedRouteName = newRoute.name;
+    driver.assignedRouteEffectiveDate = cleanDate;
+    driver.routeNoticePending = true;
+
+    if (assignedVeh) {
+      assignedVeh.assignedRouteId = newRoute.id;
+      assignedVeh.assignedRouteName = newRoute.name;
+      assignedVeh.destination = newRoute.destination;
+      assignedVeh.assignedRouteEffectiveDate = cleanDate;
+      ensureVehicleIdentity(assignedVeh, db.routes);
+    }
+
+    appendAudit(
+      db,
+      { id: req.currentUser!.id, name: req.currentUser!.fullName, role: req.currentUser!.role },
+      'DRIVER_ROUTE_CHANGED',
+      'Driver',
+      driver.fullName,
+      `Changed route from "${oldRouteName}" to "${newRoute.name}" effective ${cleanDate}. Reason: ${cleanReason}.`
+    );
+    saveDb(db);
+    res.json({ driver, vehicle: assignedVeh, routeChange: record });
+  });
+
+  app.post('/api/admin/drivers/:id/revoke-qr', requireRoles('station_admin', 'super_admin'), (req: AuthedRequest, res) => {
+    const db = getDb();
+    const driver = db.drivers.find((d) => d.id === req.params.id);
+    if (!driver) {
+      res.status(404).json({ error: 'Driver not found.' });
+      return;
+    }
+    const reason =
+      typeof req.body?.reason === 'string' && req.body.reason.trim().length >= 3
+        ? req.body.reason.trim()
+        : 'Replaced by agency administrator';
+    driver.badgeCode = `DRV-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${Date.now().toString().slice(-3)}`;
+    driver.badgeQrPayload = undefined;
+    ensureDriverBadge(driver, db.vehicles, db.companies);
+    appendAudit(
+      db,
+      { id: req.currentUser!.id, name: req.currentUser!.fullName, role: req.currentUser!.role },
+      'DRIVER_QR_REPLACED',
+      'Driver',
+      driver.fullName,
+      `Issued replacement driver QR badge ${driver.badgeCode}. Reason: ${reason}.`
+    );
+    saveDb(db);
+    res.json({ driver });
+  });
+
+  app.post('/api/admin/drivers/:id/log-qr-action', requireRoles('station_admin', 'super_admin'), (req: AuthedRequest, res) => {
+    const db = getDb();
+    const driver = db.drivers.find((d) => d.id === req.params.id);
+    if (!driver) {
+      res.status(404).json({ error: 'Driver not found.' });
+      return;
+    }
+    const rawAction = String(req.body?.action || 'PRINT').toUpperCase();
+    const allowed = new Set(['ISSUE', 'PRINT', 'DOWNLOAD_PNG', 'COPY_TOKEN']);
+    const action = allowed.has(rawAction) ? rawAction : 'PRINT';
+    appendAudit(
+      db,
+      { id: req.currentUser!.id, name: req.currentUser!.fullName, role: req.currentUser!.role },
+      `DRIVER_QR_${action}`,
+      'Driver',
+      driver.fullName,
+      `Driver QR badge action "${action}" (${driver.badgeCode || driver.id}).`
+    );
+    saveDb(db);
+    res.json({ ok: true });
   });
 
   app.patch('/api/admin/drivers/:id/verify', requireRoles('station_admin', 'super_admin'), (req: AuthedRequest, res) => {
@@ -8611,22 +8987,20 @@ async function bootstrapServer() {
       res.status(400).json({ error: 'Official passenger fare must be a positive ETB amount.' });
       return;
     }
-    const resolvedVehicleType = String(vehicleType || 'Coach Bus').trim() || 'Coach Bus';
-    const resolvedVehicleLevel: VehicleLevel | undefined =
-      resolvedVehicleType === 'Minibus'
-        ? normalizeVehicleLevel(vehicleLevel, resolvedVehicleType) || 1
-        : undefined;
+    const resolvedVehicleType = String(vehicleType || 'Bus').trim() || 'Bus';
+    const resolvedVehicleLevel: VehicleLevel | undefined = normalizeVehicleLevelValue(vehicleLevel);
     const validServiceTypes: TariffServiceType[] = ['Standard', 'Express', 'VIP', 'Short-Distance Shuttle'];
     const resolvedServiceType: TariffServiceType = validServiceTypes.includes(serviceType) ? serviceType : 'Standard';
     const resolvedEffectiveDate = String(effectiveDate || new Date().toISOString().slice(0, 10)).trim();
     const resolvedAuthorityRef = String(authorityRef).trim();
     const nowIso = new Date().toISOString();
 
+    const targetCategory = normalizeVehicleCategory(resolvedVehicleType);
     const existing = db.tariffs.find(
       (t) =>
         t.routeId === routeId &&
-        t.vehicleType === resolvedVehicleType &&
-        (resolvedVehicleType !== 'Minibus' || t.vehicleLevel === resolvedVehicleLevel) &&
+        (t.vehicleType === resolvedVehicleType || normalizeVehicleCategory(t.vehicleType) === targetCategory) &&
+        (!resolvedVehicleLevel || t.vehicleLevel === resolvedVehicleLevel) &&
         (t.serviceType || 'Standard') === resolvedServiceType
     );
 
@@ -8638,8 +9012,8 @@ async function bootstrapServer() {
           const veh = db.vehicles.find((v) => v.id === sch.vehicleId);
           if (
             !veh ||
-            (veh.vehicleType === resolvedVehicleType &&
-              (resolvedVehicleType !== 'Minibus' || (veh.vehicleLevel || 2) === resolvedVehicleLevel))
+            ((veh.vehicleType === resolvedVehicleType || normalizeVehicleCategory(veh.vehicleType) === targetCategory) &&
+              (!resolvedVehicleLevel || (veh.vehicleLevel || (veh.vehicleType === 'Minibus' ? 2 : 1)) === resolvedVehicleLevel))
           ) {
             sch.officialFareEtb = resolvedFare;
             syncedCount += 1;
@@ -8820,6 +9194,7 @@ async function bootstrapServer() {
       managingAgencyName,
       managingAgencyNameOm,
       managingAgencyNameAm,
+      vehicleLevelNames,
       openingHours,
       emergencyDeskPhone,
       cityPolicePhone,
@@ -8845,6 +9220,24 @@ async function bootstrapServer() {
     }
     if (typeof managingAgencyNameAm === 'string') {
       db.settings.managingAgencyNameAm = managingAgencyNameAm.trim().slice(0, 120);
+    }
+    if (vehicleLevelNames && typeof vehicleLevelNames === 'object') {
+      const current = db.settings.vehicleLevelNames || {
+        1: { en: 'Level 1', om: 'Sadarkaa 1', am: 'ደረጃ 1' },
+        2: { en: 'Level 2', om: 'Sadarkaa 2', am: 'ደረጃ 2' },
+        3: { en: 'Level 3', om: 'Sadarkaa 3', am: 'ደረጃ 3' },
+      };
+      for (const lvl of [1, 2, 3] as const) {
+        const entry = (vehicleLevelNames as Record<string, Record<string, unknown>>)[String(lvl)];
+        if (entry && typeof entry === 'object') {
+          current[lvl] = {
+            en: typeof entry.en === 'string' && entry.en.trim() ? entry.en.trim().slice(0, 60) : current[lvl].en,
+            om: typeof entry.om === 'string' && entry.om.trim() ? entry.om.trim().slice(0, 60) : current[lvl].om,
+            am: typeof entry.am === 'string' && entry.am.trim() ? entry.am.trim().slice(0, 60) : current[lvl].am,
+          };
+        }
+      }
+      db.settings.vehicleLevelNames = current;
     }
     if (typeof openingHours === 'string') db.settings.openingHours = openingHours.trim().slice(0, 120);
     if (typeof emergencyDeskPhone === 'string') db.settings.emergencyDeskPhone = emergencyDeskPhone.trim().slice(0, 60);
@@ -10935,7 +11328,8 @@ async function bootstrapServer() {
         id: typeof body.id === 'string' ? body.id : undefined,
         label: body.label,
         scope,
-        vehicleType: typeof body.vehicleType === 'string' ? body.vehicleType : undefined,
+        vehicleType: typeof body.vehicleType === 'string' && body.vehicleType.trim() ? body.vehicleType.trim() : undefined,
+        vehicleLevel: normalizeVehicleLevelValue(body.vehicleLevel),
         routeId: route?.id,
         routeName: route?.name,
         feeEtb,
@@ -11015,6 +11409,8 @@ async function bootstrapServer() {
         dateTo: typeof req.query.dateTo === 'string' ? req.query.dateTo : undefined,
         plate: typeof req.query.plate === 'string' ? req.query.plate : undefined,
         company: typeof req.query.company === 'string' ? req.query.company : undefined,
+        vehicleType: typeof req.query.vehicleType === 'string' ? req.query.vehicleType : undefined,
+        vehicleLevel: typeof req.query.vehicleLevel === 'string' ? req.query.vehicleLevel : undefined,
       });
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
       res.setHeader('Content-Disposition', 'attachment; filename="adama-exit-fee-report.csv"');
@@ -11056,7 +11452,6 @@ async function bootstrapServer() {
       port: PORT,
     });
   });
-
   app.get('/', (_req, res) => {
     res.json({
       status: 'ok',

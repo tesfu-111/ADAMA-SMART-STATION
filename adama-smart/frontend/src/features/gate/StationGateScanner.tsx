@@ -55,9 +55,21 @@ import {
   apiRequest,
   formatDateTimeEAT,
   type GateDashboardBundle,
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/gate/StationGateScanner.tsx
   type GateVehicleSummary, apiUrl, } from '@/lib/api';
 import { downloadVehicleQrCardPdf, downloadVehicleQrCardPng } from '@/lib/qrCardExport';
 import { getCameraStream, startVideoQrLoop } from '@/lib/qrScannerHelper';
+=======
+  type GateVehicleSummary, apiUrl, } from '../lib/api';
+import { downloadVehicleQrCardPdf, downloadVehicleQrCardPng } from '../lib/qrCardExport';
+import { getCameraStream, startVideoQrLoop } from '../lib/qrScannerHelper';
+import {
+  formatVehicleTypeAndLevel,
+  getVehicleLevelLabel,
+  normalizeVehicleCategory,
+  VEHICLE_LEVEL_OPTIONS,
+} from '../lib/vehicleLevels';
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/StationGateScanner.tsx
 import type {
   BarrierActionStatus,
   Driver,
@@ -65,10 +77,12 @@ import type {
   ExitTicketPaymentMethod,
   GateDirection,
   GateScanMethod,
+  LanguageCode,
   OfflineGateScanItem,
   ScannerDevice,
   ScannerType,
   ScheduleTrip,
+  StationSettings,
   TransportCompany,
   Vehicle,
   VehicleGateLog,
@@ -78,6 +92,9 @@ import { ExitTicketCard } from '@/features/driver/ExitTicketCard';
 interface StationGateScannerProps {
   token: string;
   canScan: boolean;
+  canManageRecords?: boolean;
+  settings?: Partial<StationSettings>;
+  language?: LanguageCode;
   drivers: Driver[];
   vehicles: Vehicle[];
   companies: TransportCompany[];
@@ -104,6 +121,9 @@ function loadOfflineQueue(): OfflineGateScanItem[] {
 export const StationGateScanner: React.FC<StationGateScannerProps> = ({
   token,
   canScan,
+  canManageRecords = false,
+  settings,
+  language = 'en',
   drivers: propDrivers,
   vehicles: propVehicles,
   companies: propCompanies,
@@ -160,6 +180,14 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
     queuedMessage?: string;
     exitTicket?: ExitTicket;
     exitFeeMessage?: string;
+    routeChangeNotice?: {
+      oldRouteName: string;
+      newRouteName: string;
+      effectiveDate: string;
+      reason: string;
+      changedByName: string;
+      changedAt: string;
+    } | null;
   } | null>(null);
   const [lowBalanceInfo, setLowBalanceInfo] = useState<{
     qrInput: string;
@@ -203,6 +231,8 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
   const [vehicleStatusFilter, setVehicleStatusFilter] = useState<
     'all' | 'Inside Station' | 'Exited' | 'Waiting to Enter'
   >('all');
+  const [vehicleTypeFilter, setVehicleTypeFilter] = useState<'all' | 'Minibus' | 'Bus'>('all');
+  const [vehicleLevelFilter, setVehicleLevelFilter] = useState<'all' | '1' | '2' | '3'>('all');
   const [historySearch, setHistorySearch] = useState('');
   const [historyDirFilter, setHistoryDirFilter] = useState<'all' | GateDirection>('all');
   const [historyMethodFilter, setHistoryMethodFilter] = useState<'all' | GateScanMethod>('all');
@@ -726,6 +756,7 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
         barrierStatus: data.barrierStatus,
         exitTicket: data.exitTicket,
         exitFeeMessage: data.exitFeeMessage,
+        routeChangeNotice: data.routeChangeNotice || null,
       });
       setLowBalanceInfo(null);
       setManualPayReason('');
@@ -774,8 +805,8 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
       const selectedRoute = routes.find((r) => r.id === regForm.assignedRouteId);
       const body: Record<string, unknown> = {
         registrationNumber: regForm.registrationNumber.trim().toUpperCase(),
-        vehicleType: regForm.vehicleType,
-        vehicleLevel: regForm.vehicleType === 'Minibus' ? regForm.vehicleLevel : undefined,
+        vehicleType: normalizeVehicleCategory(regForm.vehicleType),
+        vehicleLevel: regForm.vehicleLevel,
         model: regForm.model.trim(),
         capacity: Number(regForm.capacity),
         companyId: regForm.companyId,
@@ -1072,21 +1103,39 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
     URL.revokeObjectURL(url);
   }
 
+  async function logQrCardAction(
+    vehicleId: string,
+    action: 'PRINT' | 'DOWNLOAD_PNG' | 'DOWNLOAD_PDF' | 'COPY_TOKEN'
+  ) {
+    if (!canManageRecords) return;
+    try {
+      await apiRequest(`/api/admin/vehicles/${vehicleId}/log-qr-action`, {
+        method: 'POST',
+        token,
+        body: { action },
+      });
+    } catch {
+      // non-blocking audit call
+    }
+  }
+
   async function handleDownloadCardPng() {
-    if (!qrModalVehicle || exportingCard) return;
+    if (!qrModalVehicle || exportingCard || !canManageRecords) return;
     setExportingCard('png');
     try {
-      await downloadVehicleQrCardPng(qrModalVehicle, agencyName);
+      await downloadVehicleQrCardPng(qrModalVehicle, agencyName, { settings, language });
+      await logQrCardAction(qrModalVehicle.id, 'DOWNLOAD_PNG');
     } finally {
       setExportingCard(null);
     }
   }
 
   async function handleDownloadCardPdf() {
-    if (!qrModalVehicle || exportingCard) return;
+    if (!qrModalVehicle || exportingCard || !canManageRecords) return;
     setExportingCard('pdf');
     try {
-      await downloadVehicleQrCardPdf(qrModalVehicle, agencyName);
+      await downloadVehicleQrCardPdf(qrModalVehicle, agencyName, { settings, language });
+      await logQrCardAction(qrModalVehicle.id, 'DOWNLOAD_PDF');
     } finally {
       setExportingCard(null);
     }
@@ -1171,6 +1220,12 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
       ) {
         return false;
       }
+      if (vehicleTypeFilter !== 'all' && normalizeVehicleCategory(v.vehicleType) !== vehicleTypeFilter) {
+        return false;
+      }
+      if (vehicleLevelFilter !== 'all' && String(v.vehicleLevel || '') !== vehicleLevelFilter) {
+        return false;
+      }
       if (!q) return true;
       return (
         v.registrationNumber.toLowerCase().includes(q) ||
@@ -1181,7 +1236,7 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
         v.companyName.toLowerCase().includes(q)
       );
     });
-  }, [vehicles, vehicleSearch, vehicleStatusFilter]);
+  }, [vehicles, vehicleSearch, vehicleStatusFilter, vehicleTypeFilter, vehicleLevelFilter]);
 
   const filteredLogs = useMemo(() => {
     const q = historySearch.trim().toLowerCase();
@@ -1279,13 +1334,13 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
             type="button"
             onClick={() => {
               setActiveTab('vehicles');
-              if (canScan) setShowRegisterForm(true);
+              if (canManageRecords) setShowRegisterForm(true);
             }}
             className="rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 p-3 transition-colors cursor-pointer text-left space-y-1"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wide text-emerald-300">
-                1. Registration
+                1. Fleet Records
               </span>
               <Bus className="w-4 h-4 text-emerald-300 shrink-0" />
             </div>
@@ -1293,7 +1348,7 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
               {stats.totalRegisteredVehicles} Registered
             </p>
             <p className="text-[11px] text-slate-300 leading-snug">
-              Register vehicle &amp; generate QR pass →
+              {canManageRecords ? 'Register vehicle & generate QR pass →' : 'View registered fleet records →'}
             </p>
           </button>
 
@@ -1405,10 +1460,15 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/gate/StationGateScanner.tsx
           {canScan && (
             <Button
               variant="dark"
               size="sm"
+=======
+          {canManageRecords && (
+            <button
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/StationGateScanner.tsx
               type="button"
               onClick={() => {
                 setActiveTab('vehicles');
@@ -1417,8 +1477,13 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
               className="shrink-0"
             >
               <Plus className="w-3.5 h-3.5" />
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/gate/StationGateScanner.tsx
               <span>Register Minibus</span>
             </Button>
+=======
+              <span>Register Vehicle</span>
+            </button>
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/StationGateScanner.tsx
           )}
           <Button
             variant="secondary"
@@ -1673,6 +1738,18 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
                           </span>
                           <span>·</span>
                           <span>
+                            Type &amp; Level:{' '}
+                            <strong>
+                              {formatVehicleTypeAndLevel(
+                                scanResult.log.vehicleType || scanResult.vehicle?.vehicleType,
+                                scanResult.log.vehicleLevel ?? scanResult.vehicle?.vehicleLevel,
+                                settings,
+                                language
+                              )}
+                            </strong>
+                          </span>
+                          <span>·</span>
+                          <span>
                             Route: <strong>{scanResult.log.assignedRouteName || scanResult.log.destination}</strong>
                           </span>
                           <span>·</span>
@@ -1695,6 +1772,14 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
                           <span>·</span>
                           <span>Recorded: {formatDateTimeEAT(scanResult.log.timestamp)}</span>
                         </div>
+                        {scanResult.routeChangeNotice && (
+                          <div className="mt-2 rounded-lg border border-sky-300 bg-sky-50 px-3 py-2 text-xs text-sky-950">
+                            <strong>Driver Route Change Notice:</strong> Assigned route updated from{' '}
+                            <span className="line-through">{scanResult.routeChangeNotice.oldRouteName}</span> to{' '}
+                            <strong>{scanResult.routeChangeNotice.newRouteName}</strong> (effective{' '}
+                            {scanResult.routeChangeNotice.effectiveDate}). Reason: {scanResult.routeChangeNotice.reason}
+                          </div>
+                        )}
                         {scanResult.exitFeeMessage && (
                           <p className="font-bold text-emerald-900 pt-1">
                             {scanResult.exitFeeMessage}
@@ -2329,8 +2414,13 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
       {/* TAB 2: REGISTERED VEHICLES, REGISTRATION FORM & QR PASSES */}
       {activeTab === 'vehicles' && (
         <div className="space-y-5">
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/gate/StationGateScanner.tsx
           {canScan && (
             <Card className="p-5 space-y-4">
+=======
+          {canManageRecords && (
+            <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/StationGateScanner.tsx
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="text-base font-bold text-slate-900">Minibus &amp; Vehicle Registration</h3>
@@ -2375,20 +2465,28 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
                       />
                     </div>
                     <div>
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/gate/StationGateScanner.tsx
                       <Label className="block mb-1">Vehicle Type</Label>
                       <Select
                         value={regForm.vehicleType}
+=======
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">Vehicle Type *</label>
+                      <select
+                        required
+                        value={normalizeVehicleCategory(regForm.vehicleType)}
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/StationGateScanner.tsx
                         onChange={(e) => {
-                          const vt = e.target.value as Vehicle['vehicleType'];
+                          const vt = e.target.value as 'Minibus' | 'Bus';
                           setRegForm({
                             ...regForm,
                             vehicleType: vt,
-                            capacity: vt === 'Minibus' ? 14 : vt === 'Mid-Bus' ? 28 : 45,
+                            capacity: vt === 'Minibus' ? 14 : 45,
                           });
                         }}
                         className="w-full"
                       >
                         <option value="Minibus">Minibus</option>
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/gate/StationGateScanner.tsx
                         <option value="Mid-Bus">Mid-Bus</option>
                         <option value="Coach Bus">Coach Bus</option>
                         <option value="Express Coach">Express Coach</option>
@@ -2415,6 +2513,33 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
                         </Select>
                       </div>
                     )}
+=======
+                        <option value="Bus">Bus</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                        Vehicle Level *
+                      </label>
+                      <select
+                        required
+                        value={regForm.vehicleLevel}
+                        onChange={(e) =>
+                          setRegForm({
+                            ...regForm,
+                            vehicleLevel: Number(e.target.value) as 1 | 2 | 3,
+                          })
+                        }
+                        className="w-full px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg bg-white"
+                      >
+                        {VEHICLE_LEVEL_OPTIONS.map((lvl) => (
+                          <option key={lvl} value={lvl}>
+                            {getVehicleLevelLabel(lvl, settings, language)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/StationGateScanner.tsx
                     <div>
                       <Label className="block mb-1">
                         Model &amp; Capacity *
@@ -2582,6 +2707,27 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
                     className="pl-8"
                   />
                 </div>
+                <select
+                  value={vehicleTypeFilter}
+                  onChange={(e) => setVehicleTypeFilter(e.target.value as 'all' | 'Minibus' | 'Bus')}
+                  className="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"
+                >
+                  <option value="all">All Types</option>
+                  <option value="Minibus">Minibus</option>
+                  <option value="Bus">Bus</option>
+                </select>
+                <select
+                  value={vehicleLevelFilter}
+                  onChange={(e) => setVehicleLevelFilter(e.target.value as 'all' | '1' | '2' | '3')}
+                  className="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"
+                >
+                  <option value="all">All Levels</option>
+                  {VEHICLE_LEVEL_OPTIONS.map((lvl) => (
+                    <option key={lvl} value={String(lvl)}>
+                      {getVehicleLevelLabel(lvl, settings, language)}
+                    </option>
+                  ))}
+                </select>
                 <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
                   {(['all', 'Inside Station', 'Exited', 'Waiting to Enter'] as const).map((st) => (
                     <TabButton
@@ -2622,8 +2768,7 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
                       </TableCell>
                       <TableCell>
                         <span className="font-medium text-slate-900 block">
-                          {v.vehicleType}
-                          {v.vehicleType === 'Minibus' && v.vehicleLevel ? ` · Level ${v.vehicleLevel}` : ''}
+                          {formatVehicleTypeAndLevel(v.vehicleType, v.vehicleLevel, settings, language)}
                         </span>
                         <span className="text-slate-500">
                           {v.model} · {v.capacity} seats
@@ -2648,6 +2793,7 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
                       </TableCell>
                       <TableCell className="text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/gate/StationGateScanner.tsx
                           <Button
                             variant="success"
                             size="sm"
@@ -2665,6 +2811,24 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
                           <Button
                             variant="secondary"
                             size="sm"
+=======
+                          {canManageRecords && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCopiedPayload(false);
+                                setRevokeFeedback(null);
+                                setRevokeReason('');
+                                setQrModalVehicle(v);
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold border border-[#065F46] text-[#065F46] hover:bg-emerald-50 rounded-md cursor-pointer"
+                            >
+                              <QrCode className="w-3 h-3" />
+                              <span>QR ID Card</span>
+                            </button>
+                          )}
+                          <button
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/StationGateScanner.tsx
                             type="button"
                             onClick={() => setHistoryModalVehicle(v)}
                           >
@@ -3031,7 +3195,39 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
                 </TableBody>
               </Table>
             </div>
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/gate/StationGateScanner.tsx
           </Card>
+=======
+
+            {activeReport.byTypeAndLevel && activeReport.byTypeAndLevel.length > 0 && (
+              <div className="overflow-x-auto pt-4 border-t border-slate-200 space-y-2">
+                <h4 className="text-sm font-bold text-slate-900">Breakdown by Vehicle Type &amp; Level</h4>
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-slate-500">
+                      <th className="py-2 pr-3">Vehicle Type &amp; Level</th>
+                      <th className="py-2 px-3">Entries</th>
+                      <th className="py-2 px-3">Exits</th>
+                      <th className="py-2 pl-3 text-right">Total Movements</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 tabular-nums">
+                    {activeReport.byTypeAndLevel.map((row) => (
+                      <tr key={`${row.vehicleType}-${row.vehicleLevel}`}>
+                        <td className="py-2.5 pr-3 font-semibold text-slate-900">
+                          {formatVehicleTypeAndLevel(row.vehicleType, row.vehicleLevel, settings, language)}
+                        </td>
+                        <td className="py-2.5 px-3 font-mono text-[#065F46]">{row.entries}</td>
+                        <td className="py-2.5 px-3 font-mono text-sky-700">{row.exits}</td>
+                        <td className="py-2.5 pl-3 text-right font-mono font-bold text-slate-900">{row.total}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/StationGateScanner.tsx
         </div>
       )}
 
@@ -3439,7 +3635,7 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
                       </p>
                     </div>
 
-                    {canScan && (
+                    {canManageRecords && (
                       <div className="flex flex-wrap items-center gap-1.5">
                         <Button
                           variant="secondary"
@@ -3480,9 +3676,14 @@ export const StationGateScanner: React.FC<StationGateScannerProps> = ({
             </Card>
 
             <div className="lg:col-span-5 space-y-4">
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/gate/StationGateScanner.tsx
               {canScan && (
                 <Card
                   as="form"
+=======
+              {canManageRecords && (
+                <form
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/StationGateScanner.tsx
                   onSubmit={handleCreateScannerDevice}
                   className="p-5 space-y-3 text-xs"
                 >
@@ -3683,8 +3884,10 @@ Body:
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <span className="text-[10px] font-semibold text-slate-500 uppercase block">Operator</span>
-                      <span className="font-medium text-slate-900">{qrModalVehicle.companyName}</span>
+                      <span className="text-[10px] font-semibold text-slate-500 uppercase block">Type &amp; Level</span>
+                      <span className="font-semibold text-[#065F46]">
+                        {formatVehicleTypeAndLevel(qrModalVehicle.vehicleType, qrModalVehicle.vehicleLevel, settings, language)}
+                      </span>
                     </div>
                     <div>
                       <span className="text-[10px] font-semibold text-slate-500 uppercase block">Driver &amp; Seats</span>
@@ -3692,6 +3895,10 @@ Body:
                         {qrModalVehicle.driverName || 'Pool'} · {qrModalVehicle.capacity}
                       </span>
                     </div>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-semibold text-slate-500 uppercase block">Operator</span>
+                    <span className="font-medium text-slate-900">{qrModalVehicle.companyName}</span>
                   </div>
                 </div>
               </div>
@@ -3701,6 +3908,7 @@ Body:
               Encodes a permanent random cryptographic token only (no plate or driver PII). Reprint anytime if damaged; revoke immediately if lost or copied.
             </p>
 
+<<<<<<< Updated upstream:adama-smart/frontend/src/features/gate/StationGateScanner.tsx
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="secondary"
@@ -3742,8 +3950,58 @@ Body:
                 <span>Print / Reprint</span>
               </Button>
             </div>
+=======
+            {canManageRecords && (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const tok = qrModalVehicle.qrToken || qrModalVehicle.qrPayload;
+                    if (tok) {
+                      navigator.clipboard?.writeText(tok);
+                      setCopiedPayload(true);
+                      logQrCardAction(qrModalVehicle.id, 'COPY_TOKEN');
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>{copiedPayload ? 'Copied Token' : 'Copy Token'}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={exportingCard !== null}
+                  onClick={handleDownloadCardPng}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer disabled:opacity-50"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>{exportingCard === 'png' ? 'Rendering...' : 'Download PNG'}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={exportingCard !== null}
+                  onClick={handleDownloadCardPdf}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-[#4FB3DA] hover:bg-[#3A9BC2] text-[#0F2342] rounded-lg cursor-pointer disabled:opacity-50"
+                >
+                  <FileDown className="w-3.5 h-3.5" />
+                  <span>{exportingCard === 'pdf' ? 'Building PDF...' : 'Download PDF'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    logQrCardAction(qrModalVehicle.id, 'PRINT');
+                    window.print();
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white rounded-lg cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>Print / Reprint</span>
+                </button>
+              </div>
+            )}
+>>>>>>> Stashed changes:adama-smart/frontend/src/components/StationGateScanner.tsx
 
-            {canScan && (
+            {canManageRecords && (
               <div className="pt-3 border-t border-slate-200 space-y-2.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-slate-900 flex items-center gap-1.5">
