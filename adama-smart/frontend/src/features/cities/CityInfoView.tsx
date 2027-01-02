@@ -1,4 +1,4 @@
-import {
+﻿import {
   AdvancedMarker,
   APIProvider,
   InfoWindow,
@@ -263,8 +263,10 @@ const COPY_BASE: Record<'en' | 'om' | 'am', CityInfoCopy> = {
   },
 };
 
-const COPY: Partial<Record<LanguageCode, CityInfoCopy>> = {
+const COPY: Record<LanguageCode, CityInfoCopy> = {
   ...COPY_BASE,
+  ti: COPY_BASE.en,
+  wal: COPY_BASE.en,
 };
 
 function isSafeDisplayUrl(raw: string): boolean {
@@ -562,7 +564,7 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
   onCheckDepartures,
   isPreview = false,
 }) => {
-  const copy = COPY[language] || COPY_BASE.en;
+  const copy = COPY[language] || COPY.en;
   const apiKey = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined) || '';
 
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
