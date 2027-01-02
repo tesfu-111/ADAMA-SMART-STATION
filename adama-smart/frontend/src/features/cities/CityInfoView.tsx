@@ -17,6 +17,7 @@ import {
   ExternalLink,
   Factory,
   GraduationCap,
+  Hotel,
   Info,
   Landmark,
   LocateFixed,
@@ -28,10 +29,15 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
-import { Button, Card, Modal } from '@/components/ui';
-import { apiUrl } from '@/lib/api';
-import type { CityPhoto, CityRecord, LanguageCode } from '@/types';
+import React, { useEffect, useRef, useState } from 'react';
+import { apiUrl } from '../lib/api';
+import type {
+  CityPhoto,
+  CityPlaceCategory,
+  CityPlaceItem,
+  CityRecord,
+  LanguageCode,
+} from '../types';
 
 interface CityInfoCopy {
   backToCities: string;
@@ -79,6 +85,14 @@ interface CityInfoCopy {
   noPhotos: string;
   noPlaces: string;
   noHistory: string;
+  bestHotelsHeading: string;
+  placesToVisitHeading: string;
+  historicPlacesHeading: string;
+  showOnMap: string;
+  visitWebsite: string;
+  lastUpdatedLabel: string;
+  clearSelection: string;
+  showingOnMapLabel: string;
 }
 
 const COPY_BASE: Record<'en' | 'om' | 'am', CityInfoCopy> = {
@@ -128,6 +142,14 @@ const COPY_BASE: Record<'en' | 'om' | 'am', CityInfoCopy> = {
     noPhotos: 'No photos have been added for this city yet.',
     noPlaces: 'No notable places listed yet.',
     noHistory: 'History details have not been added yet.',
+    bestHotelsHeading: 'Best Hotels',
+    placesToVisitHeading: 'Places to Visit',
+    historicPlacesHeading: 'Historic Places',
+    showOnMap: 'Show on map',
+    visitWebsite: 'Visit website',
+    lastUpdatedLabel: 'Last updated',
+    clearSelection: 'Clear',
+    showingOnMapLabel: 'Showing on map',
   },
   om: {
     backToCities: 'Magaalota Oromiyaa Hunda',
@@ -175,6 +197,14 @@ const COPY_BASE: Record<'en' | 'om' | 'am', CityInfoCopy> = {
     noPhotos: 'Suuraan magaalaa kanaa ammaaf hin dabalame.',
     noPlaces: 'Iddoon beekamaan ammaaf hin tarreeffamne.',
     noHistory: 'Seenaan ammaaf hin dabalame.',
+    bestHotelsHeading: 'Hoteelota Filatamoo',
+    placesToVisitHeading: 'Iddoowwan Daawwannaa',
+    historicPlacesHeading: 'Iddoowwan Seenaa',
+    showOnMap: 'Kaartaa irratti agarsiisi',
+    visitWebsite: 'Marsariitii bani',
+    lastUpdatedLabel: 'Yeroo dhumaa haaromfame',
+    clearSelection: 'Haqi',
+    showingOnMapLabel: 'Kaartaa irratti mulʼachaa jira',
   },
   am: {
     backToCities: 'ሁሉም የኦሮሚያ ከተሞች',
@@ -222,6 +252,14 @@ const COPY_BASE: Record<'en' | 'om' | 'am', CityInfoCopy> = {
     noPhotos: 'ለዚህ ከተማ ፎቶዎች ገና አልተጨመሩም።',
     noPlaces: 'ታዋቂ ቦታዎች ገና አልተዘረዘሩም።',
     noHistory: 'የታሪክ መረጃ ገና አልተጨመረም።',
+    bestHotelsHeading: 'ምርጥ ሆቴሎች',
+    placesToVisitHeading: 'የሚጎበኙ ቦታዎች',
+    historicPlacesHeading: 'ታሪካዊ ቦታዎች',
+    showOnMap: 'በካርታ ላይ አሳይ',
+    visitWebsite: 'ድህረ ገጽ ይክፈቱ',
+    lastUpdatedLabel: 'መጨረሻ የተሻሻለበት',
+    clearSelection: 'አጽዳ',
+    showingOnMapLabel: 'በካርታ ላይ እየታየ ነው',
   },
 };
 
@@ -274,17 +312,24 @@ function MapCameraSync({
   stationLat,
   stationLng,
   userCoords,
+  focusedCoords,
 }: {
   centerLat: number;
   centerLng: number;
   stationLat: number;
   stationLng: number;
   userCoords: { lat: number; lng: number } | null;
+  focusedCoords: { lat: number; lng: number } | null;
 }) {
   const map = useMap();
 
   useEffect(() => {
     if (!map) return;
+    if (focusedCoords) {
+      map.panTo(focusedCoords);
+      map.setZoom(16);
+      return;
+    }
     const diff =
       Math.abs(centerLat - stationLat) > 0.002 || Math.abs(centerLng - stationLng) > 0.002;
     if (userCoords || diff) {
@@ -297,9 +342,80 @@ function MapCameraSync({
     }
     map.panTo({ lat: stationLat, lng: stationLng });
     map.setZoom(13);
-  }, [map, centerLat, centerLng, stationLat, stationLng, userCoords]);
+  }, [map, centerLat, centerLng, stationLat, stationLng, userCoords, focusedCoords]);
 
   return null;
+}
+
+const PLACE_MARKER_COLORS: Record<CityPlaceCategory, { bg: string; border: string; glyph: string }> = {
+  hotels: { bg: '#D97706', border: '#78350F', glyph: '#FFFFFF' },
+  places: { bg: '#059669', border: '#064E3B', glyph: '#FFFFFF' },
+  historic: { bg: '#4F46E5', border: '#312E81', glyph: '#FFFFFF' },
+};
+
+function PlaceMarker({
+  item,
+  category,
+  categoryLabel,
+  name,
+  isFocused,
+  onSelect,
+  onClose,
+  openInMapsLabel,
+}: {
+  item: CityPlaceItem;
+  category: CityPlaceCategory;
+  categoryLabel: string;
+  name: string;
+  isFocused: boolean;
+  onSelect: () => void;
+  onClose: () => void;
+  openInMapsLabel: string;
+}) {
+  const [markerRef, marker] = useAdvancedMarkerRef();
+  const colors = PLACE_MARKER_COLORS[category];
+
+  return (
+    <>
+      <AdvancedMarker
+        ref={markerRef}
+        position={{ lat: item.latitude, lng: item.longitude }}
+        title={name}
+        zIndex={isFocused ? 95 : 70}
+        onClick={onSelect}
+      >
+        <Pin
+          background={colors.bg}
+          borderColor={colors.border}
+          glyphColor={colors.glyph}
+          scale={isFocused ? 1.35 : 1.0}
+        />
+      </AdvancedMarker>
+      {isFocused && marker && (
+        <InfoWindow anchor={marker} maxWidth={250} onCloseClick={onClose}>
+          <div className="p-0.5 space-y-1 text-slate-900">
+            <span
+              className="text-[11px] font-semibold block"
+              style={{ color: colors.bg }}
+            >
+              {categoryLabel}
+            </span>
+            <p className="text-sm font-bold leading-snug">{name}</p>
+            {item.address && <p className="text-xs text-slate-600">{item.address}</p>}
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${item.latitude},${item.longitude}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 pt-1 text-xs font-semibold text-[#1D6BFF] hover:underline"
+            >
+              <span>{openInMapsLabel}</span>
+              <ExternalLink className="w-3 h-3" aria-hidden="true" />
+            </a>
+          </div>
+        </InfoWindow>
+      )}
+    </>
+  );
 }
 
 function CityCentreMarker({
@@ -455,12 +571,56 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
     null
   );
   const [lightboxPhoto, setLightboxPhoto] = useState<CityPhoto | null>(null);
+  const [focusedPlace, setFocusedPlace] = useState<{
+    item: CityPlaceItem;
+    category: CityPlaceCategory;
+  } | null>(null);
+  const mapSectionRef = useRef<HTMLElement | null>(null);
 
-  // Reset GPS feedback when switching cities
+  // Reset GPS feedback and selected place when switching cities
   useEffect(() => {
     setLocationMsg(null);
     setLightboxPhoto(null);
+    setFocusedPlace(null);
   }, [city.id]);
+
+  const visibleHotels: CityPlaceItem[] = (city.bestHotels || []).filter(
+    (item: CityPlaceItem) => item.visible !== false
+  );
+  const visiblePlaces: CityPlaceItem[] = (city.placesToVisit || []).filter(
+    (item: CityPlaceItem) => item.visible !== false
+  );
+  const visibleHistoric: CityPlaceItem[] = (city.historicPlaces || []).filter(
+    (item: CityPlaceItem) => item.visible !== false
+  );
+  const allVisiblePlaceMarkers: { item: CityPlaceItem; category: CityPlaceCategory; label: string }[] = [
+    ...visibleHotels.map((item: CityPlaceItem) => ({
+      item,
+      category: 'hotels' as const,
+      label: copy.bestHotelsHeading,
+    })),
+    ...visiblePlaces.map((item: CityPlaceItem) => ({
+      item,
+      category: 'places' as const,
+      label: copy.placesToVisitHeading,
+    })),
+    ...visibleHistoric.map((item: CityPlaceItem) => ({
+      item,
+      category: 'historic' as const,
+      label: copy.historicPlacesHeading,
+    })),
+  ].filter(
+    (entry) =>
+      typeof entry.item.latitude === 'number' &&
+      Number.isFinite(entry.item.latitude) &&
+      typeof entry.item.longitude === 'number' &&
+      Number.isFinite(entry.item.longitude)
+  );
+
+  function handleShowPlaceOnMap(item: CityPlaceItem, category: CityPlaceCategory) {
+    setFocusedPlace({ item, category });
+    mapSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
 
   const stationLat =
     typeof city.station?.latitude === 'number' && Number.isFinite(city.station.latitude)
@@ -523,15 +683,14 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
 
       {/* Top Back Navigation */}
       {onBack && (
-        <Button
-          variant="link"
+        <button
           type="button"
           onClick={onBack}
-          className="order-0 self-start"
+          className="order-0 self-start min-h-[44px] inline-flex items-center gap-2 text-sm font-semibold text-[#0F2342] hover:text-[#1D6BFF] transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>{copy.backToCities}</span>
-        </Button>
+        </button>
       )}
 
       {/* Hero Banner with Trilingual City Name (shows after map on mobile, top on desktop) */}
@@ -594,16 +753,15 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
                   </a>
                 )}
                 {onGoToStation && (
-                  <Button
-                    size="lg"
+                  <button
                     type="button"
                     onClick={() => onGoToStation(city)}
-                    className="w-full sm:w-auto"
+                    className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D6BFF] hover:bg-[#1558D6] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[#1D6BFF]/25 transition-colors cursor-pointer"
                   >
                     <Building2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>{copy.goToStation}</span>
                     <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  </Button>
+                  </button>
                 )}
                 {onCheckDepartures && (
                   <button
@@ -654,10 +812,9 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
         const hasDetailsGrid = Boolean(hasTermStart || hasAge || placeOfBirth);
 
         return (
-          <Card
-            as="section"
+          <section
             aria-label={copy.mayorHeading}
-            className="order-5 lg:order-none p-5 sm:p-6 flex flex-col sm:flex-row sm:items-start gap-5"
+            className="order-5 lg:order-none rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-start gap-5 shadow-xs"
           >
             {safeMayorPhoto && (
               <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
@@ -778,13 +935,13 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
                 </p>
               )}
             </div>
-          </Card>
+          </section>
         );
       })()}
 
       {/* Key Facts Strip */}
       <div className="order-3 lg:order-none grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-        <Card className="p-4 space-y-1">
+        <div className="rounded-2xl bg-white border border-slate-200 p-4 space-y-1">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
             <Calendar className="w-3.5 h-3.5 text-[#1D6BFF]" aria-hidden="true" />
             <span>{copy.founded}</span>
@@ -792,9 +949,9 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
           <p className="font-mono text-xl font-bold text-[#0F2342] tabular-nums">
             {city.yearFounded}
           </p>
-        </Card>
+        </div>
 
-        <Card className="p-4 space-y-1">
+        <div className="rounded-2xl bg-white border border-slate-200 p-4 space-y-1">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
             <Users className="w-3.5 h-3.5 text-[#1D6BFF]" aria-hidden="true" />
             <span>{copy.population}</span>
@@ -803,9 +960,9 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
             {Number(city.population || 0).toLocaleString()}
           </p>
           <p className="text-[11px] text-slate-500 tabular-nums">({city.populationYear})</p>
-        </Card>
+        </div>
 
-        <Card className="p-4 space-y-1">
+        <div className="rounded-2xl bg-white border border-slate-200 p-4 space-y-1">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
             <Mountain className="w-3.5 h-3.5 text-[#1D6BFF]" aria-hidden="true" />
             <span>{copy.elevation}</span>
@@ -813,9 +970,9 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
           <p className="font-mono text-xl font-bold text-[#0F2342] tabular-nums">
             {Number(city.elevationM || 0).toLocaleString()} m
           </p>
-        </Card>
+        </div>
 
-        <Card className="p-4 space-y-1">
+        <div className="rounded-2xl bg-white border border-slate-200 p-4 space-y-1">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
             <Ruler className="w-3.5 h-3.5 text-[#1D6BFF]" aria-hidden="true" />
             <span>{copy.area}</span>
@@ -826,14 +983,14 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
               : `${city.zone}`}
           </p>
           <p className="text-[11px] text-slate-500">{city.region}</p>
-        </Card>
+        </div>
       </div>
 
       {/* Main Content Grid: uses contents on mobile so map renders first, 12-col grid on desktop */}
       <div className="contents lg:grid lg:grid-cols-12 lg:gap-6">
         {/* Left Column: History, Economy, Notable Places */}
         <div className="order-4 lg:order-none lg:col-span-5 space-y-5">
-          <Card as="section" className="p-5 sm:p-6 space-y-3">
+          <section className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 space-y-3">
             <h2 className="font-display text-lg font-bold text-[#0F2342] flex items-center gap-2">
               <Landmark className="w-5 h-5 text-[#1D6BFF]" aria-hidden="true" />
               <span>{copy.historyHeading}</span>
@@ -841,9 +998,9 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
             <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
               {history || copy.noHistory}
             </p>
-          </Card>
+          </section>
 
-          <Card as="section" className="p-5 sm:p-6 space-y-3">
+          <section className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 space-y-3">
             <h2 className="font-display text-lg font-bold text-[#0F2342] flex items-center gap-2">
               <Factory className="w-5 h-5 text-[#1D6BFF]" aria-hidden="true" />
               <span>{copy.economyHeading}</span>
@@ -851,9 +1008,9 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
             <p className="text-sm text-slate-700 leading-relaxed">
               {economy || '—'}
             </p>
-          </Card>
+          </section>
 
-          <Card as="section" className="p-5 sm:p-6 space-y-3">
+          <section className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 space-y-3">
             <h2 className="font-display text-lg font-bold text-[#0F2342] flex items-center gap-2">
               <MapPin className="w-5 h-5 text-[#1D6BFF]" aria-hidden="true" />
               <span>{copy.notablePlacesHeading}</span>
@@ -876,12 +1033,15 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
                 ))}
               </ul>
             )}
-          </Card>
+          </section>
         </div>
 
         {/* Right Column: Interactive Map + Bus Station Details (first on mobile) */}
         <div className="order-1 lg:order-none lg:col-span-7 space-y-5">
-          <Card as="section" className="p-5 sm:p-6 space-y-4">
+          <section
+            ref={mapSectionRef}
+            className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 space-y-4 scroll-mt-24"
+          >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 className="font-display text-lg font-bold text-[#0F2342]">
@@ -889,18 +1049,67 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
                 </h2>
                 <p className="text-xs text-slate-500">{copy.mapSubtitle}</p>
               </div>
-              <Button
-                variant="dark"
-                size="lg"
+              <button
                 type="button"
                 onClick={handleShowMyLocation}
                 disabled={locating}
-                className="w-full sm:w-auto shrink-0"
+                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F2342] hover:bg-[#17335E] disabled:opacity-60 px-4 py-2.5 text-xs font-bold text-white transition-colors shrink-0 cursor-pointer"
               >
                 <LocateFixed className="w-4 h-4 text-[#22D3EE]" aria-hidden="true" />
                 <span>{locating ? copy.locating : copy.showMyLocation}</span>
-              </Button>
+              </button>
             </div>
+
+            {focusedPlace && (
+              <div
+                role="status"
+                className="rounded-xl border border-[#1D6BFF]/30 bg-sky-50 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#0F2342]"
+              >
+                <div className="min-w-0 space-y-0.5">
+                  <span className="font-semibold text-[#1D6BFF] block">
+                    {copy.showingOnMapLabel} ·{' '}
+                    {focusedPlace.category === 'hotels'
+                      ? copy.bestHotelsHeading
+                      : focusedPlace.category === 'places'
+                      ? copy.placesToVisitHeading
+                      : copy.historicPlacesHeading}
+                  </span>
+                  <p className="font-bold truncate">
+                    {getLocalizedText(
+                      language,
+                      focusedPlace.item.nameEn,
+                      focusedPlace.item.nameOm || '',
+                      focusedPlace.item.nameAm || ''
+                    )}
+                  </p>
+                  <p className="text-[11px] text-slate-600">
+                    {focusedPlace.item.address} ·{' '}
+                    <span className="font-mono tabular-nums">
+                      {focusedPlace.item.latitude.toFixed(5)}, {focusedPlace.item.longitude.toFixed(5)}
+                    </span>
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${focusedPlace.item.latitude},${focusedPlace.item.longitude}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#1D6BFF] hover:bg-[#1558D6] px-2.5 py-1.5 text-[11px] font-bold text-white transition-colors"
+                  >
+                    <span>{copy.openInMaps}</span>
+                    <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setFocusedPlace(null)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 px-2 py-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer"
+                  >
+                    <X className="w-3 h-3" aria-hidden="true" />
+                    <span>{copy.clearSelection}</span>
+                  </button>
+                </div>
+              </div>
+            )}
 
             {locationMsg && (
               <div
@@ -918,13 +1127,28 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
             {!apiKey ? (
               <div className="h-[340px] sm:h-[380px] rounded-xl border border-slate-200 bg-slate-50 flex flex-col items-center justify-center p-6 text-center space-y-3">
                 <MapPin className="w-9 h-9 text-[#1D6BFF]" aria-hidden="true" />
-                <h3 className="text-sm font-bold text-[#0F2342]">{copy.missingMapTitle}</h3>
-                <p className="text-xs text-slate-600 max-w-sm">{copy.missingMapBody}</p>
+                <h3 className="text-sm font-bold text-[#0F2342]">
+                  {focusedPlace
+                    ? getLocalizedText(
+                        language,
+                        focusedPlace.item.nameEn,
+                        focusedPlace.item.nameOm || '',
+                        focusedPlace.item.nameAm || ''
+                      )
+                    : copy.missingMapTitle}
+                </h3>
+                <p className="text-xs text-slate-600 max-w-sm">
+                  {focusedPlace ? focusedPlace.item.address : copy.missingMapBody}
+                </p>
                 <p className="font-mono text-xs text-slate-500 tabular-nums">
-                  {stationLat.toFixed(4)}, {stationLng.toFixed(4)}
+                  {focusedPlace
+                    ? `${focusedPlace.item.latitude.toFixed(5)}, ${focusedPlace.item.longitude.toFixed(5)}`
+                    : `${stationLat.toFixed(4)}, ${stationLng.toFixed(4)}`}
                 </p>
                 <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${stationLat},${stationLng}`}
+                  href={`https://www.google.com/maps/search/?api=1&query=${
+                    focusedPlace ? focusedPlace.item.latitude : stationLat
+                  },${focusedPlace ? focusedPlace.item.longitude : stationLng}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D6BFF] hover:bg-[#1558D6] px-4 py-2 text-xs font-bold text-white transition-colors"
@@ -949,6 +1173,7 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
                     mapTypeControl={false}
                     streetViewControl={false}
                     fullscreenControl
+                    internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
                     className="w-full h-full"
                   >
                     <MapCameraSync
@@ -957,6 +1182,11 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
                       stationLat={stationLat}
                       stationLng={stationLng}
                       userCoords={userCoords}
+                      focusedCoords={
+                        focusedPlace
+                          ? { lat: focusedPlace.item.latitude, lng: focusedPlace.item.longitude }
+                          : null
+                      }
                     />
                     <CityCentreMarker
                       cityName={city.nameEn}
@@ -973,6 +1203,26 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
                       address={city.station?.address || ''}
                       openInMapsLabel={copy.openInMaps}
                     />
+                    {allVisiblePlaceMarkers.map(({ item, category, label }) => (
+                      <PlaceMarker
+                        key={`${category}-${item.id}`}
+                        item={item}
+                        category={category}
+                        categoryLabel={label}
+                        name={getLocalizedText(
+                          language,
+                          item.nameEn,
+                          item.nameOm || '',
+                          item.nameAm || ''
+                        )}
+                        isFocused={
+                          focusedPlace?.item.id === item.id && focusedPlace?.category === category
+                        }
+                        onSelect={() => setFocusedPlace({ item, category })}
+                        onClose={() => setFocusedPlace(null)}
+                        openInMapsLabel={copy.openInMaps}
+                      />
+                    ))}
                     {userCoords && (
                       <UserLocationMarker coords={userCoords} label={copy.yourLocation} />
                     )}
@@ -991,6 +1241,24 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
                 <span className="w-2.5 h-2.5 rounded-full bg-[#1D6BFF] border border-[#0F2342]" aria-hidden="true" />
                 <span>{copy.busStationLabel}</span>
               </span>
+              {visibleHotels.length > 0 && (
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#D97706] border border-[#78350F]" aria-hidden="true" />
+                  <span>{copy.bestHotelsHeading}</span>
+                </span>
+              )}
+              {visiblePlaces.length > 0 && (
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#059669] border border-[#064E3B]" aria-hidden="true" />
+                  <span>{copy.placesToVisitHeading}</span>
+                </span>
+              )}
+              {visibleHistoric.length > 0 && (
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#4F46E5] border border-[#312E81]" aria-hidden="true" />
+                  <span>{copy.historicPlacesHeading}</span>
+                </span>
+              )}
               {userCoords && (
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#22D3EE] border border-[#0F2342]" aria-hidden="true" />
@@ -1052,12 +1320,208 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
                 )}
               </div>
             </div>
-          </Card>
+          </section>
         </div>
       </div>
 
+      {/* Best Hotels, Places to Visit & Historic Places (hidden when empty) */}
+      {(
+        [
+          {
+            category: 'hotels' as const,
+            title: copy.bestHotelsHeading,
+            items: visibleHotels,
+            icon: Hotel,
+            accentClass: 'text-amber-700',
+            badgeClass: 'bg-amber-50 border-amber-200 text-amber-800',
+          },
+          {
+            category: 'places' as const,
+            title: copy.placesToVisitHeading,
+            items: visiblePlaces,
+            icon: Compass,
+            accentClass: 'text-emerald-700',
+            badgeClass: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+          },
+          {
+            category: 'historic' as const,
+            title: copy.historicPlacesHeading,
+            items: visibleHistoric,
+            icon: Landmark,
+            accentClass: 'text-indigo-700',
+            badgeClass: 'bg-indigo-50 border-indigo-200 text-indigo-800',
+          },
+        ] as const
+      )
+        .filter((sec) => sec.items.length > 0)
+        .map((sec) => {
+          const SectionIcon = sec.icon;
+          const latestUpdated = sec.items
+            .map((it) => (it.lastUpdated || '').trim())
+            .filter(Boolean)
+            .sort()
+            .at(-1);
+          const uniqueSources = Array.from(
+            new Set(sec.items.map((it) => (it.source || '').trim()).filter(Boolean))
+          );
+
+          return (
+            <section
+              key={sec.category}
+              aria-label={sec.title}
+              className="order-6 lg:order-none rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 space-y-5"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${sec.badgeClass}`}
+                  >
+                    <SectionIcon className="w-4.5 h-4.5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2 className="font-display text-lg sm:text-xl font-bold text-[#0F2342]">
+                      {sec.title}
+                    </h2>
+                    {(latestUpdated || uniqueSources.length > 0) && (
+                      <p className="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        {latestUpdated && (
+                          <span className="tabular-nums">
+                            {copy.lastUpdatedLabel}: {latestUpdated}
+                          </span>
+                        )}
+                        {latestUpdated && uniqueSources.length > 0 && (
+                          <span aria-hidden="true">·</span>
+                        )}
+                        {uniqueSources.length > 0 && (
+                          <span>
+                            {copy.sourceLabel}: {uniqueSources.join(', ')}
+                          </span>
+                        )}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <span className="font-mono text-xs font-bold text-slate-500 tabular-nums">
+                  {sec.items.length}
+                </span>
+              </div>
+
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                {sec.items.map((item) => {
+                  const itemName = getLocalizedText(
+                    language,
+                    item.nameEn,
+                    item.nameOm || '',
+                    item.nameAm || ''
+                  );
+                  const itemDesc = getLocalizedText(
+                    language,
+                    item.descriptionEn,
+                    item.descriptionOm || '',
+                    item.descriptionAm || ''
+                  );
+                  const safePhoto =
+                    item.photoUrl && isSafeDisplayUrl(item.photoUrl) ? item.photoUrl : null;
+                  const safeWebsite = isSafeExternalHttpsUrl(item.websiteUrl);
+                  const isFocused =
+                    focusedPlace?.item.id === item.id && focusedPlace?.category === sec.category;
+
+                  return (
+                    <article
+                      key={item.id}
+                      className={`flex flex-col rounded-2xl overflow-hidden border transition-colors bg-slate-50/60 ${
+                        isFocused
+                          ? 'border-[#1D6BFF] ring-2 ring-[#1D6BFF]/20 bg-white'
+                          : 'border-slate-200 hover:border-[#1D6BFF]/60 bg-white'
+                      }`}
+                    >
+                      {safePhoto && (
+                        <div className="aspect-[16/10] w-full overflow-hidden bg-slate-200 shrink-0">
+                          <img
+                            src={resolveMediaUrl(safePhoto)}
+                            alt={(item.photoAlt || itemName).trim()}
+                            loading="lazy"
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      )}
+
+                      <div className="flex-1 flex flex-col p-4 space-y-3">
+                        <div className="space-y-1">
+                          <h3 className="font-display text-base font-bold text-[#0F2342] leading-snug">
+                            {itemName}
+                          </h3>
+                          {itemDesc && (
+                            <p className="text-xs text-slate-600 leading-relaxed">{itemDesc}</p>
+                          )}
+                        </div>
+
+                        <div className="space-y-1.5 text-xs text-slate-700">
+                          {item.address && (
+                            <p className="flex items-start gap-1.5">
+                              <MapPin
+                                className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${sec.accentClass}`}
+                                aria-hidden="true"
+                              />
+                              <span>{item.address}</span>
+                            </p>
+                          )}
+                          <p className="font-mono text-[11px] text-slate-500 tabular-nums pl-5">
+                            {item.latitude.toFixed(5)}, {item.longitude.toFixed(5)}
+                          </p>
+                        </div>
+
+                        <div className="mt-auto pt-2 flex flex-wrap items-center gap-2 border-t border-slate-100">
+                          <button
+                            type="button"
+                            onClick={() => handleShowPlaceOnMap(item, sec.category)}
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F2342] hover:bg-[#17335E] px-3 py-2 text-xs font-bold text-white transition-colors cursor-pointer"
+                          >
+                            <MapPin className="w-3.5 h-3.5 text-[#22D3EE]" aria-hidden="true" />
+                            <span>{copy.showOnMap}</span>
+                          </button>
+
+                          {safeWebsite && (
+                            <a
+                              href={safeWebsite}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 hover:border-[#1D6BFF] bg-white px-3 py-2 text-xs font-semibold text-[#1D6BFF] transition-colors"
+                            >
+                              <span>{copy.visitWebsite}</span>
+                              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                            </a>
+                          )}
+                        </div>
+
+                        {(item.lastUpdated || item.source) && (
+                          <p className="text-[11px] text-slate-400 leading-snug pt-0.5 break-words">
+                            {item.lastUpdated && (
+                              <span className="tabular-nums">
+                                {copy.lastUpdatedLabel}: {item.lastUpdated}
+                              </span>
+                            )}
+                            {item.lastUpdated && item.source ? ' · ' : ''}
+                            {item.source ? (
+                              <span>
+                                {copy.sourceLabel}: {item.source}
+                              </span>
+                            ) : null}
+                          </p>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
+
       {/* Photo Gallery */}
-      <Card as="section" className="order-6 lg:order-none p-5 sm:p-6 space-y-4">
+      <section className="order-7 lg:order-none rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 space-y-4">
         <h2 className="font-display text-lg font-bold text-[#0F2342]">{copy.photosHeading}</h2>
         {safePhotos.length === 0 ? (
           <p className="text-sm text-slate-500">{copy.noPhotos}</p>
@@ -1094,10 +1558,10 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
             })}
           </div>
         )}
-      </Card>
+      </section>
 
       {/* Source & Verification Footer */}
-      <footer className="order-7 lg:order-none flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl bg-slate-50 border border-slate-200 px-5 py-3.5 text-xs text-slate-600">
+      <footer className="order-8 lg:order-none flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl bg-slate-50 border border-slate-200 px-5 py-3.5 text-xs text-slate-600">
         <div className="flex items-start sm:items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-[#1D6BFF] shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
           <span>
@@ -1111,7 +1575,7 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
 
       {/* Bottom Links: Visit [City] (if https:// URL exists) & Go to the station */}
       {(onGoToStation || onCheckDepartures || isSafeExternalHttpsUrl(city.officialWebsiteUrl)) && (
-        <div className="order-8 lg:order-none flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-4 rounded-2xl bg-[#0F2342] p-5 sm:p-6 text-white">
+        <div className="order-9 lg:order-none flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-4 rounded-2xl bg-[#0F2342] p-5 sm:p-6 text-white">
           <div className="space-y-1">
             <p className="font-display text-base sm:text-lg font-bold">{city.nameEn}</p>
             <p className="text-xs text-slate-300">{copy.infoOnlyNote}</p>
@@ -1133,15 +1597,14 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
               );
             })()}
             {onGoToStation && (
-              <Button
-                size="lg"
+              <button
                 type="button"
                 onClick={() => onGoToStation(city)}
-                className="w-full sm:w-auto"
+                className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D6BFF] hover:bg-[#1558D6] px-4 py-2.5 text-sm font-bold text-white transition-colors cursor-pointer"
               >
                 <span>{copy.goToStation}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-              </Button>
+              </button>
             )}
             {onCheckDepartures && (
               <button
@@ -1158,7 +1621,8 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
 
       {/* Photo Lightbox */}
       {lightboxPhoto && (
-        <Modal
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
           role="dialog"
           aria-modal="true"
           onClick={() => setLightboxPhoto(null)}
@@ -1191,7 +1655,7 @@ export const CityInfoView: React.FC<CityInfoViewProps> = ({
               </div>
             )}
           </div>
-        </Modal>
+        </div>
       )}
     </article>
   );
