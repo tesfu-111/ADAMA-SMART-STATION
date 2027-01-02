@@ -308,11 +308,6 @@ function createInitialSeedData(): StationDatabase {
       managingAgencyName: 'Adama City Transport Agency',
       managingAgencyNameOm: 'Ejensii Geejjiba Magaalaa Adaamaa',
       managingAgencyNameAm: 'የአዳማ ከተማ ትራንስፖርት ኤጀንሲ',
-      vehicleLevelNames: {
-        1: { en: 'Level 1', om: 'Sadarkaa 1', am: 'ደረጃ 1' },
-        2: { en: 'Level 2', om: 'Sadarkaa 2', am: 'ደረጃ 2' },
-        3: { en: 'Level 3', om: 'Sadarkaa 3', am: 'ደረጃ 3' },
-      },
       tagline: 'Adama Smart Station — Your Station. Your Journey. Your Safety.',
       openingHours: '04:30 – 22:30 EAT (Daily)',
       emergencyDeskPhone: '+251 22 111 0911',
@@ -2527,24 +2522,6 @@ export function getDb(): StationDatabase {
       if (!parsed.settings.managingAgencyNameAm) {
         parsed.settings.managingAgencyNameAm = 'የአዳማ ከተማ ትራንስፖርት ኤጀንሲ';
       }
-      let needsMigrationSave = false;
-      if (!parsed.settings.vehicleLevelNames) {
-        parsed.settings.vehicleLevelNames = {
-          1: { en: 'Level 1', om: 'Sadarkaa 1', am: 'ደረጃ 1' },
-          2: { en: 'Level 2', om: 'Sadarkaa 2', am: 'ደረጃ 2' },
-          3: { en: 'Level 3', om: 'Sadarkaa 3', am: 'ደረጃ 3' },
-        };
-        needsMigrationSave = true;
-      } else {
-        for (const lvl of [1, 2, 3] as const) {
-          const cur = parsed.settings.vehicleLevelNames[lvl];
-          parsed.settings.vehicleLevelNames[lvl] = {
-            en: cur?.en?.trim() || `Level ${lvl}`,
-            om: cur?.om?.trim() || `Sadarkaa ${lvl}`,
-            am: cur?.am?.trim() || `ደረጃ ${lvl}`,
-          };
-        }
-      }
       parsed.sosAlerts = (parsed.sosAlerts || []).map((a) => ({
         ...a,
         sourceType: a.sourceType || 'driver_sos',
@@ -2557,6 +2534,7 @@ export function getDb(): StationDatabase {
           occupancy: s.occupancy || seedMatch?.occupancy,
         };
       });
+      let needsMigrationSave = false;
       parsed.vehicles = (parsed.vehicles || []).map((v, idx) => {
         const seedMatch = seed.vehicles.find((sv) => sv.id === v.id);
         const merged: Vehicle = {
@@ -2703,27 +2681,12 @@ export function getDb(): StationDatabase {
         }
       }
       for (const v of parsed.vehicles) {
-        if (!v.vehicleLevel) {
-          v.vehicleLevel = v.vehicleType === 'Minibus' ? 2 : 1;
-          needsMigrationSave = true;
+        if (v.vehicleType === 'Minibus' && !v.vehicleLevel) {
+          v.vehicleLevel = 2;
         }
       }
       for (const sd of seed.drivers) {
         if (!parsed.drivers.some((d) => d.id === sd.id)) parsed.drivers.push(sd);
-      }
-      for (const d of parsed.drivers) {
-        if (!Array.isArray(d.routeHistory)) {
-          d.routeHistory = [];
-          needsMigrationSave = true;
-        }
-        if (!d.assignedRouteId && d.assignedVehicleId) {
-          const veh = parsed.vehicles.find((v) => v.id === d.assignedVehicleId);
-          if (veh?.assignedRouteId) {
-            d.assignedRouteId = veh.assignedRouteId;
-            d.assignedRouteName = veh.assignedRouteName || (veh.destination ? `Adama → ${veh.destination}` : undefined);
-            needsMigrationSave = true;
-          }
-        }
       }
       for (const ss of seed.schedules) {
         const existingSch = parsed.schedules.find((s) => s.id === ss.id);

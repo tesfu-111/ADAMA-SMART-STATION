@@ -78,7 +78,7 @@ define(['./workbox-ad62a015'], (function (workbox) { 'use strict';
    */
   workbox.precacheAndRoute([{
     "url": "index.html",
-    "revision": "0.iab3snircbc"
+    "revision": "0.77fij5mbqko"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html"), {
@@ -86,7 +86,6 @@ define(['./workbox-ad62a015'], (function (workbox) { 'use strict';
     denylist: [/^\/api\//]
   }));
   workbox.registerRoute(/\/api\/public\/stream/i, new workbox.NetworkOnly(), 'GET');
-  workbox.registerRoute(/\/api\/public\/(cities|city-media)/i, new workbox.NetworkOnly(), 'GET');
   workbox.registerRoute(/\/api\/public\/station/i, new workbox.NetworkFirst({
     "cacheName": "station-api-cache",
     "networkTimeoutSeconds": 4,

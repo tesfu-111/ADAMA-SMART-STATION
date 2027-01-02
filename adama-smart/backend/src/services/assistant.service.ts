@@ -1,7 +1,7 @@
 import type { GoogleGenAI } from '@google/genai';
 import type { PublicStationBundle } from '../types/api';
 
-export type AssistantLanguage = 'en' | 'om' | 'am' | 'ti' | 'wal';
+export type AssistantLanguage = 'en' | 'om' | 'am';
 
 export interface AssistantTurn {
   role: 'user' | 'assistant';
@@ -25,8 +25,6 @@ const LANGUAGE_NAMES: Record<AssistantLanguage, string> = {
   en: 'English',
   om: 'Afaan Oromoo',
   am: 'Amharic',
-  ti: 'Tigrinya',
-  wal: 'English (Wolaytta is not yet available for automated replies)',
 };
 
 const ipBuckets = new Map<string, number[]>();
@@ -59,11 +57,9 @@ export function cleanUserMessage(raw: unknown): string {
 }
 
 export function detectAssistantLanguage(message: string, fallback: AssistantLanguage = 'en'): AssistantLanguage {
-  if (ETHIOPIC_RE.test(message)) {
-    return fallback === 'ti' ? 'ti' : 'am';
-  }
+  if (ETHIOPIC_RE.test(message)) return 'am';
   if (OROMO_HINT_RE.test(message)) return 'om';
-  if (fallback === 'om' || fallback === 'am' || fallback === 'ti' || fallback === 'wal') return fallback;
+  if (fallback === 'om' || fallback === 'am') return fallback;
   return 'en';
 }
 

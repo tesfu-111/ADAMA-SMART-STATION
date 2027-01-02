@@ -8,7 +8,7 @@ export type UserRole =
   | 'traffic_police'
   | 'city_police';
 
-export type LanguageCode = 'en' | 'om' | 'am' | 'ti' | 'wal';
+export type LanguageCode = 'en' | 'om' | 'am';
 
 export type TripStatus =
   | 'Scheduled'

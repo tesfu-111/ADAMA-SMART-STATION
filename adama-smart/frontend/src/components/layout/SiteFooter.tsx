@@ -225,8 +225,6 @@ const COPY_BASE: Record<'en' | 'om' | 'am', FooterCopy> = {
 
 const COPY: Record<LanguageCode, FooterCopy> = {
   ...COPY_BASE,
-  ti: COPY_BASE.en,
-  wal: COPY_BASE.en,
 };
 
 const LANG_OPTIONS: ReadonlyArray<{ code: LanguageCode; label: string; aria: string }> = [

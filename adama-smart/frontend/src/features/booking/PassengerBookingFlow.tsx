@@ -490,8 +490,6 @@ const COPY_BASE: Record<'en' | 'om' | 'am', CopyStrings> = {
 
 const COPY: Record<LanguageCode, CopyStrings> = {
   ...COPY_BASE,
-  ti: COPY_BASE.en,
-  wal: COPY_BASE.en,
 };
 
 const STEP_ORDER: BookingStep[] = [

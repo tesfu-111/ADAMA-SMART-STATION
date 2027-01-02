@@ -247,8 +247,6 @@ const EXIT_FEE_BASE: Record<'en' | 'om' | 'am', ExitFeeStrings> = {
 
 export const EXIT_FEE_I18N: Record<LanguageCode, ExitFeeStrings> = {
   ...EXIT_FEE_BASE,
-  ti: EXIT_FEE_BASE.en,
-  wal: EXIT_FEE_BASE.en,
 };
 
 export function getExitFeeStrings(lang?: LanguageCode): ExitFeeStrings {

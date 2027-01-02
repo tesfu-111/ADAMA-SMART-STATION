@@ -29,8 +29,8 @@ interface DestinationTariffManagerProps {
   onRefreshPublic?: () => void;
 }
 
-const VEHICLE_CATEGORIES = ['Minibus', 'Bus'] as const;
-const VEHICLE_LEVELS: readonly VehicleLevel[] = [1, 2, 3];
+const VEHICLE_CATEGORIES = ['Minibus', 'Mid-Bus', 'Coach Bus', 'Express Coach'] as const;
+const MINIBUS_LEVELS: readonly VehicleLevel[] = [1, 2, 3];
 const SERVICE_TYPES: TariffServiceType[] = ['Standard', 'Express', 'VIP', 'Short-Distance Shuttle'];
 const ETHIOPIAN_REGIONS = [
   'Oromia',
@@ -297,7 +297,7 @@ export const DestinationTariffManager: React.FC<DestinationTariffManagerProps> =
             status: destForm.status,
             initialFareEtb: destForm.initialFareEtb ? Number(destForm.initialFareEtb) : undefined,
             vehicleType: destForm.initialVehicleType,
-            vehicleLevel: destForm.initialVehicleLevel,
+            vehicleLevel: destForm.initialVehicleType === 'Minibus' ? destForm.initialVehicleLevel : undefined,
             serviceType: destForm.initialServiceType,
             authorityRef: destForm.initialAuthorityRef,
           },
@@ -365,7 +365,7 @@ export const DestinationTariffManager: React.FC<DestinationTariffManagerProps> =
         body: {
           routeId: trfForm.routeId,
           vehicleType: trfForm.vehicleType,
-          vehicleLevel: trfForm.vehicleLevel,
+          vehicleLevel: trfForm.vehicleType === 'Minibus' ? trfForm.vehicleLevel : undefined,
           serviceType: trfForm.serviceType,
           officialFareEtb: Number(trfForm.officialFareEtb),
           effectiveDate: trfForm.effectiveDate,
@@ -425,7 +425,7 @@ export const DestinationTariffManager: React.FC<DestinationTariffManagerProps> =
       (t) =>
         t.routeId === trfForm.routeId &&
         t.vehicleType === trfForm.vehicleType &&
-        t.vehicleLevel === trfForm.vehicleLevel &&
+        (trfForm.vehicleType !== 'Minibus' || t.vehicleLevel === trfForm.vehicleLevel) &&
         (t.serviceType || 'Standard') === trfForm.serviceType
     );
   }, [tariffs, trfForm.routeId, trfForm.vehicleType, trfForm.vehicleLevel, trfForm.serviceType]);
@@ -1206,7 +1206,7 @@ export const DestinationTariffManager: React.FC<DestinationTariffManagerProps> =
                   onChange={(e) => setTariffLevelFilter(e.target.value as 'All' | '1' | '2' | '3')}
                 >
                   <option value="All">All Levels</option>
-                  {VEHICLE_LEVELS.map((lvl) => (
+                  {MINIBUS_LEVELS.map((lvl) => (
                     <option key={lvl} value={String(lvl)}>Level {lvl}</option>
                   ))}
                 </Select>

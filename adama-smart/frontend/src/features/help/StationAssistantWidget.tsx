@@ -141,8 +141,6 @@ const COPY_BASE: Record<
 
 const COPY: Record<LanguageCode, (typeof COPY_BASE)['en']> = {
   ...COPY_BASE,
-  ti: COPY_BASE.en,
-  wal: COPY_BASE.en,
 };
 
 export const StationAssistantWidget: React.FC<StationAssistantWidgetProps> = ({

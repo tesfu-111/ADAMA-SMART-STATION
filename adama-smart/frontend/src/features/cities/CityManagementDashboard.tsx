@@ -282,7 +282,7 @@ const ADMIN_COPY_BASE: Record<
   },
 };
 
-const ADMIN_COPY: Record<LanguageCode, (typeof ADMIN_COPY_BASE)['en']> = {
+const ADMIN_COPY: Partial<Record<LanguageCode, (typeof ADMIN_COPY_BASE)['en']>> = {
   ...ADMIN_COPY_BASE,
 };
 
@@ -345,7 +345,7 @@ export const CityManagementDashboard: React.FC<CityManagementDashboardProps> = (
   language,
   onRefreshPublic,
 }) => {
-  const copy = ADMIN_COPY[language] || ADMIN_COPY.en;
+  const copy = ADMIN_COPY[language] || ADMIN_COPY_BASE.en;
 
   const [screen, setScreen] = useState<AdminScreen>('list');
   const [formTab, setFormTab] = useState<FormTab>('basic');

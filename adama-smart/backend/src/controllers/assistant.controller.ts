@@ -10,7 +10,6 @@ import {
 import { getGeminiClient } from '../services/gemini.service';
 import { reconcileScheduledNews } from '../services/news.service';
 import { buildPublicStationPayload } from '../services/station.service';
-import { checkTranslateRateLimit, translateBatchServerSide } from '../services/translate.service';
 
 export async function chatWithAssistant(req: Request, res: Response) {
   const forwarded = req.headers['x-forwarded-for'];
@@ -36,7 +35,7 @@ export async function chatWithAssistant(req: Request, res: Response) {
 
   const rawLang = req.body?.language;
   const uiLanguage: AssistantLanguage =
-    rawLang === 'om' || rawLang === 'am' || rawLang === 'ti' || rawLang === 'wal' ? rawLang : 'en';
+    rawLang === 'om' || rawLang === 'am' ? rawLang : 'en';
   const rawHistory = Array.isArray(req.body?.history) ? req.body.history : [];
   const history: AssistantTurn[] = rawHistory
     .slice(-8)
@@ -80,25 +79,4 @@ export async function chatWithAssistant(req: Request, res: Response) {
       error: 'The station assistant could not respond right now. Please try again shortly or contact the station desk.',
     });
   }
-}
-
-export async function translateTexts(req: Request, res: Response) {
-  const forwarded = req.headers['x-forwarded-for'];
-  const clientIp =
-    typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : req.socket.remoteAddress || 'unknown';
-  const limit = checkTranslateRateLimit(clientIp);
-  if (!limit.allowed) {
-    res.setHeader('Retry-After', String(limit.retryAfterSec));
-    res.status(429).json({
-      error: 'Too many translation requests. Showing English text for now.',
-      fallback: true,
-      unavailable: true,
-    });
-    return;
-  }
-
-  const targetLang = typeof req.body?.targetLang === 'string' ? req.body.targetLang : '';
-  const texts = Array.isArray(req.body?.texts) ? req.body.texts : [];
-  const result = await translateBatchServerSide({ targetLang, texts });
-  res.json(result);
 }

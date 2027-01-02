@@ -9,6 +9,7 @@ import { createInitialSeedData } from './seed';
 
 let cachedDb: StationDatabase | null = null;
 let store: PostgresStore | null = null;
+let postgresActive = false;
 let onDbChangeListener: ((db: StationDatabase) => void) | null = null;
 
 /** Connects to PostgreSQL, creates the tables, and loads the station data. Call once before listening. */
@@ -18,34 +19,45 @@ export async function initDatabase(): Promise<void> {
     getDb();
     return;
   }
-  const pool = createPool();
-  await runMigrations(pool);
-  const postgres = new PostgresStore(pool);
-  let data = await postgres.load();
-  let needsSave = false;
-  if (data) {
-    needsSave = upgradeStoredData(data);
-  } else {
-    // First start with an empty database: copy the existing JSON data, or the built-in demo data.
-    const fromFile = fs.existsSync(DB_FILE);
-    data = fromFile ? (JSON.parse(fs.readFileSync(DB_FILE, 'utf8')) as StationDatabase) : createInitialSeedData();
-    if (fromFile) upgradeStoredData(data);
-    needsSave = true;
-    console.log(`PostgreSQL is empty: importing ${fromFile ? 'data/station_store.json' : 'the built-in demo data'}.`);
+  try {
+    const pool = createPool();
+    await runMigrations(pool);
+    const postgres = new PostgresStore(pool);
+    let data = await postgres.load();
+    let needsSave = false;
+    if (data) {
+      needsSave = upgradeStoredData(data);
+    } else {
+      // First start with an empty database: copy the existing JSON data, or the built-in demo data.
+      const fromFile = fs.existsSync(DB_FILE);
+      data = fromFile ? (JSON.parse(fs.readFileSync(DB_FILE, 'utf8')) as StationDatabase) : createInitialSeedData();
+      if (fromFile) upgradeStoredData(data);
+      needsSave = true;
+      console.log(`PostgreSQL is empty: importing ${fromFile ? 'data/station_store.json' : 'the built-in demo data'}.`);
+    }
+    store = postgres;
+    postgresActive = true;
+    cachedDb = data;
+    if (needsSave) {
+      saveDb(data);
+      await store.flush();
+    }
+    console.log('Connected to PostgreSQL.');
+  } catch (error) {
+    console.warn(
+      'PostgreSQL unreachable — falling back to data/station_store.json:',
+      error instanceof Error ? error.message : String(error)
+    );
+    store = null;
+    postgresActive = false;
+    getDb();
   }
-  store = postgres;
-  cachedDb = data;
-  if (needsSave) {
-    saveDb(data);
-    await store.flush();
-  }
-  console.log('Connected to PostgreSQL.');
 }
 
 /** The live station data. Change it, then call saveDb(db). */
 export function getDb(): StationDatabase {
   if (cachedDb) return cachedDb;
-  if (isPostgresEnabled()) throw new Error('initDatabase() must finish before getDb() is used.');
+  if (isPostgresEnabled() && postgresActive) throw new Error('initDatabase() must finish before getDb() is used.');
   if (fs.existsSync(DB_FILE)) {
     try {
       const parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')) as StationDatabase;

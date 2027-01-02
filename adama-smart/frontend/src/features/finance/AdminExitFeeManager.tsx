@@ -20,15 +20,12 @@ import type {
   ExitFeeRule,
   ExitTicket,
   LanguageCode,
-  StationSettings,
-  VehicleLevel,
   WalletTransaction,
 } from '@/types';
 
 interface AdminExitFeeManagerProps {
   token: string;
   language?: LanguageCode;
-  settings?: Partial<StationSettings>;
   canEditFees?: boolean;
 }
 
@@ -53,7 +50,6 @@ interface OverviewBundle {
 export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
   token,
   language = 'en',
-  settings,
   canEditFees = true,
 }) => {
   const s = getExitFeeStrings(language);
@@ -66,8 +62,7 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
   // Fee rule form
   const [ruleLabel, setRuleLabel] = useState('');
   const [ruleScope, setRuleScope] = useState<'vehicle_type' | 'route' | 'default'>('vehicle_type');
-  const [ruleVehicleType, setRuleVehicleType] = useState<'Minibus' | 'Bus'>('Minibus');
-  const [ruleVehicleLevel, setRuleVehicleLevel] = useState<'' | '1' | '2' | '3'>('');
+  const [ruleVehicleType, setRuleVehicleType] = useState('Minibus');
   const [ruleRouteId, setRuleRouteId] = useState('');
   const [ruleFee, setRuleFee] = useState('60');
 
@@ -84,8 +79,6 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
   const [dateTo, setDateTo] = useState('');
   const [filterPlate, setFilterPlate] = useState('');
   const [filterCompany, setFilterCompany] = useState('');
-  const [filterVehicleType, setFilterVehicleType] = useState<'all' | 'Minibus' | 'Bus'>('all');
-  const [filterVehicleLevel, setFilterVehicleLevel] = useState<'all' | '1' | '2' | '3'>('all');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -116,15 +109,13 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
         body: {
           label: ruleLabel.trim(),
           scope: ruleScope,
-          vehicleType: ruleScope !== 'default' ? (ruleScope === 'vehicle_type' ? ruleVehicleType : ruleVehicleLevel ? ruleVehicleType : undefined) : undefined,
-          vehicleLevel: ruleScope !== 'default' && ruleVehicleLevel ? Number(ruleVehicleLevel) : undefined,
+          vehicleType: ruleScope === 'vehicle_type' ? ruleVehicleType : undefined,
           routeId: ruleScope === 'route' ? ruleRouteId : undefined,
           feeEtb: Number(ruleFee),
           active: true,
         },
       });
       setRuleLabel('');
-      setRuleVehicleLevel('');
       setNotice('Exit fee rule saved and recorded in audit log.');
       await load();
     } catch (err) {
@@ -181,8 +172,6 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
     if (dateTo) params.set('dateTo', dateTo);
     if (filterPlate) params.set('plate', filterPlate);
     if (filterCompany) params.set('company', filterCompany);
-    if (filterVehicleType !== 'all') params.set('vehicleType', filterVehicleType);
-    if (filterVehicleLevel !== 'all') params.set('vehicleLevel', filterVehicleLevel);
     const res = await fetch(apiUrl(`/api/admin/exit-fees/report.csv?${params.toString()}`), {
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -293,7 +282,7 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
               <Input
                 type="text"
                 required
-                placeholder="Rule label (e.g. Minibus Level 1 Fee)"
+                placeholder="Rule label (e.g. Minibus Fee)"
                 value={ruleLabel}
                 onChange={(e) => setRuleLabel(e.target.value)}
                 className="sm:col-span-2"
@@ -302,8 +291,8 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
                 value={ruleScope}
                 onChange={(e) => setRuleScope(e.target.value as 'vehicle_type' | 'route' | 'default')}
               >
-                <option value="vehicle_type">By Type &amp; Level</option>
-                <option value="route">By Route (+ Type/Level)</option>
+                <option value="vehicle_type">By Vehicle Type</option>
+                <option value="route">By Route</option>
                 <option value="default">Default</option>
               </Select>
               {ruleScope === 'vehicle_type' ? (
@@ -329,22 +318,6 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
               ) : (
                 <Input disabled value="All vehicles" className="bg-slate-50" />
               )}
-              {ruleScope !== 'default' ? (
-                <select
-                  value={ruleVehicleLevel}
-                  onChange={(e) => setRuleVehicleLevel(e.target.value as '' | '1' | '2' | '3')}
-                  className="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white"
-                >
-                  <option value="">All Levels</option>
-                  {VEHICLE_LEVEL_OPTIONS.map((lvl) => (
-                    <option key={lvl} value={String(lvl)}>
-                      {getVehicleLevelLabel(lvl, settings, language)}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <input disabled value="All levels" className="px-3 py-2 border border-slate-200 rounded-lg text-xs bg-slate-50" />
-              )}
               <div className="flex gap-2">
                 <Input
                   type="number"
@@ -362,19 +335,6 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
                   Save
                 </Button>
               </div>
-              {ruleScope === 'route' && (
-                <div className="sm:col-span-6 flex items-center gap-2 text-xs text-slate-600">
-                  <span>Optional vehicle type for this route rule:</span>
-                  <select
-                    value={ruleVehicleType}
-                    onChange={(e) => setRuleVehicleType(e.target.value as 'Minibus' | 'Bus')}
-                    className="px-2.5 py-1 border border-slate-300 rounded-lg bg-white text-xs"
-                  >
-                    <option value="Minibus">Minibus</option>
-                    <option value="Bus">Bus</option>
-                  </select>
-                </div>
-              )}
             </form>
           )}
 
@@ -597,27 +557,6 @@ export const AdminExitFeeManager: React.FC<AdminExitFeeManagerProps> = ({
               value={filterCompany}
               onChange={(e) => setFilterCompany(e.target.value)}
             />
-            <select
-              value={filterVehicleType}
-              onChange={(e) => setFilterVehicleType(e.target.value as 'all' | 'Minibus' | 'Bus')}
-              className="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white"
-            >
-              <option value="all">All Types</option>
-              <option value="Minibus">Minibus</option>
-              <option value="Bus">Bus</option>
-            </select>
-            <select
-              value={filterVehicleLevel}
-              onChange={(e) => setFilterVehicleLevel(e.target.value as 'all' | '1' | '2' | '3')}
-              className="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white"
-            >
-              <option value="all">All Levels</option>
-              {VEHICLE_LEVEL_OPTIONS.map((lvl) => (
-                <option key={lvl} value={String(lvl)}>
-                  {getVehicleLevelLabel(lvl, settings, language)}
-                </option>
-              ))}
-            </select>
           </div>
           <Button
             type="button"

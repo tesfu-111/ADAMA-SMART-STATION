@@ -19,27 +19,7 @@
       "updatedAt": "2026-12-29T11:17:40.495Z",
       "updatedByName": "System Seed"
     },
-    "oromiaTourismUrl": "https://www.visitoromia.org",
-    "managingAgencyName": "Adama City Transport Agency",
-    "managingAgencyNameOm": "Ejensii Geejjiba Magaalaa Adaamaa",
-    "managingAgencyNameAm": "የአዳማ ከተማ ትራንስፖርት ኤጀንሲ",
-    "vehicleLevelNames": {
-      "1": {
-        "en": "Level 1",
-        "om": "Sadarkaa 1",
-        "am": "ደረጃ 1"
-      },
-      "2": {
-        "en": "Level 2",
-        "om": "Sadarkaa 2",
-        "am": "ደረጃ 2"
-      },
-      "3": {
-        "en": "Level 3",
-        "om": "Sadarkaa 3",
-        "am": "ደረጃ 3"
-      }
-    }
+    "oromiaTourismUrl": "https://www.visitoromia.org"
   },
   "users": [
     {
@@ -111,9 +91,7 @@
         "announcements": true
       },
       "createdAt": "2026-12-14T02:09:48.387Z",
-      "passwordHash": "73201e7dc8037c59697432a1ca573be3:b7762b64e6f6848591642d3e8454639b817c93ff8b0b1314555a461af73ec5e0b3b1451a7bfd71b11ee450cd933b5d0a6be45510ab1fed3596795d4d00249557",
-      "totpSecret": "enc:v1:ipM2mzdQkcSFZLeV:iw0sOOFNDxax7jHqTazQMA==:OZuQRRmtm+GvIV3FKbokWMq/JAYTjflKDbP/MhOGR1c=",
-      "totpEnabled": true
+      "passwordHash": "73201e7dc8037c59697432a1ca573be3:b7762b64e6f6848591642d3e8454639b817c93ff8b0b1314555a461af73ec5e0b3b1451a7bfd71b11ee450cd933b5d0a6be45510ab1fed3596795d4d00249557"
     },
     {
       "id": "usr-traffic",
@@ -164,9 +142,7 @@
         "announcements": true
       },
       "createdAt": "2026-12-14T02:09:48.387Z",
-      "passwordHash": "73201e7dc8037c59697432a1ca573be3:b7762b64e6f6848591642d3e8454639b817c93ff8b0b1314555a461af73ec5e0b3b1451a7bfd71b11ee450cd933b5d0a6be45510ab1fed3596795d4d00249557",
-      "totpSecret": "enc:v1:aZGbZaQDpr4y4R/f:jyVGIcL7sE6B1uIgeBKY9Q==:5MB8vQpHD/tOeaF2zBmOLGvcepMYkQSLDOGYZPCkULc=",
-      "totpEnabled": true
+      "passwordHash": "73201e7dc8037c59697432a1ca573be3:b7762b64e6f6848591642d3e8454639b817c93ff8b0b1314555a461af73ec5e0b3b1451a7bfd71b11ee450cd933b5d0a6be45510ab1fed3596795d4d00249557"
     },
     {
       "id": "usr-employee",
@@ -277,8 +253,7 @@
       "qrPayload": "VQR-sTQkkkegCHiwZWlWXOKrNwRW",
       "lastEntryAt": "2027-01-01T06:47:29.266Z",
       "lastGateEventId": "vgate-4e3042df",
-      "lastExitAt": "2027-01-01T06:50:13.063Z",
-      "vehicleLevel": 1
+      "lastExitAt": "2027-01-01T06:50:13.063Z"
     },
     {
       "id": "veh-cdcc6048",
@@ -400,8 +375,7 @@
       "lastExitAt": "2026-12-31T16:43:36.093Z",
       "lastGateEventId": "vgate-809792c2",
       "createdAt": "2026-12-14T02:09:48.387Z",
-      "qrPayload": "VQR-FUzaApNwiZf-k8wYiN1EHKsH",
-      "vehicleLevel": 1
+      "qrPayload": "VQR-FUzaApNwiZf-k8wYiN1EHKsH"
     },
     {
       "id": "veh-2",
@@ -429,8 +403,7 @@
       "lastExitAt": "2026-12-14T00:40:48.387Z",
       "lastGateEventId": "vgate-4",
       "createdAt": "2026-12-14T02:09:48.387Z",
-      "qrPayload": "VQR-9e9Ajfq9JvrKwe4e7bshenU7",
-      "vehicleLevel": 1
+      "qrPayload": "VQR-9e9Ajfq9JvrKwe4e7bshenU7"
     },
     {
       "id": "veh-3",
@@ -458,8 +431,7 @@
       "lastGateEventId": "vgate-812d2f2f",
       "createdAt": "2026-12-14T02:09:48.387Z",
       "qrPayload": "VQR-dUvjchXnIHeUZcAdmIkY-8O3",
-      "lastExitAt": "2026-12-31T15:56:45.388Z",
-      "vehicleLevel": 1
+      "lastExitAt": "2026-12-31T15:56:45.388Z"
     },
     {
       "id": "veh-4",
@@ -486,8 +458,7 @@
       "lastEntryAt": "2026-12-14T01:50:48.387Z",
       "lastGateEventId": "vgate-2",
       "createdAt": "2026-12-14T02:09:48.387Z",
-      "qrPayload": "VQR-b1Zmb166wxHJQ6ZZuNrtLkWo",
-      "vehicleLevel": 1
+      "qrPayload": "VQR-b1Zmb166wxHJQ6ZZuNrtLkWo"
     },
     {
       "id": "veh-5",
@@ -513,8 +484,7 @@
       "stationPresenceStatus": "Inside Station",
       "lastEntryAt": "2026-12-14T01:21:48.388Z",
       "createdAt": "2026-12-14T02:09:48.387Z",
-      "qrPayload": "VQR-KH0ozYzbc-DZq3LU202wZkKj",
-      "vehicleLevel": 1
+      "qrPayload": "VQR-KH0ozYzbc-DZq3LU202wZkKj"
     },
     {
       "id": "veh-6",
@@ -689,32 +659,6 @@
   ],
   "drivers": [
     {
-      "id": "drv-156ebece",
-      "fullName": "natii",
-      "phone": "+251 909093325",
-      "licenseNumber": "OR-258963",
-      "licenseExpiry": "2028-06-01",
-      "companyId": "cmp-2",
-      "routeHistory": [],
-      "verificationStatus": "Verified",
-      "createdAt": "2027-01-01T02:49:25.118Z",
-      "badgeCode": "ADM-DRV-8963",
-      "badgeQrPayload": "ADAMA-DRIVER-BADGE|ADM-DRV-8963|drv-156ebece|UNASSIGNED|UNASSIGNED|SLM"
-    },
-    {
-      "id": "drv-1f5e1929",
-      "fullName": "nati",
-      "phone": "+251 909093325",
-      "licenseNumber": "OR-147852",
-      "licenseExpiry": "2028-06-01",
-      "companyId": "cmp-2",
-      "routeHistory": [],
-      "verificationStatus": "Verified",
-      "createdAt": "2027-01-01T02:46:34.095Z",
-      "badgeCode": "ADM-DRV-7852",
-      "badgeQrPayload": "ADAMA-DRIVER-BADGE|ADM-DRV-7852|drv-1f5e1929|UNASSIGNED|UNASSIGNED|SLM"
-    },
-    {
       "id": "drv-dab85927",
       "fullName": "tesfaye",
       "phone": "+251 909732770",
@@ -724,8 +668,7 @@
       "verificationStatus": "Verified",
       "createdAt": "2026-12-31T16:47:20.275Z",
       "badgeCode": "ADM-DRV-123",
-      "badgeQrPayload": "ADAMA-DRIVER-BADGE|ADM-DRV-123|drv-dab85927|UNASSIGNED|UNASSIGNED|ODA",
-      "routeHistory": []
+      "badgeQrPayload": "ADAMA-DRIVER-BADGE|ADM-DRV-123|drv-dab85927|UNASSIGNED|UNASSIGNED|ODA"
     },
     {
       "id": "drv-1",
@@ -739,10 +682,7 @@
       "verificationStatus": "Verified",
       "badgeCode": "ADM-DRV-4120",
       "badgeQrPayload": "ADAMA-DRIVER-BADGE|ADM-DRV-4120|drv-1|veh-1|OR-3-A48291|ODA",
-      "createdAt": "2026-12-14T02:09:48.387Z",
-      "routeHistory": [],
-      "assignedRouteId": "rt-1",
-      "assignedRouteName": "Adama → Addis Ababa (Expressway)"
+      "createdAt": "2026-12-14T02:09:48.387Z"
     },
     {
       "id": "drv-2",
@@ -755,10 +695,7 @@
       "verificationStatus": "Verified",
       "badgeCode": "ADM-DRV-2019",
       "badgeQrPayload": "ADAMA-DRIVER-BADGE|ADM-DRV-2019|drv-2|veh-2|OR-3-B19204|ODA",
-      "createdAt": "2026-12-14T02:09:48.387Z",
-      "routeHistory": [],
-      "assignedRouteId": "rt-2",
-      "assignedRouteName": "Adama → Hawassa"
+      "createdAt": "2026-12-14T02:09:48.387Z"
     },
     {
       "id": "drv-3",
@@ -771,10 +708,7 @@
       "verificationStatus": "Verified",
       "badgeCode": "ADM-DRV-0912",
       "badgeQrPayload": "ADAMA-DRIVER-BADGE|ADM-DRV-0912|drv-3|veh-3|AA-3-C77410|SLM",
-      "createdAt": "2026-12-14T02:09:48.387Z",
-      "routeHistory": [],
-      "assignedRouteId": "rt-1",
-      "assignedRouteName": "Adama → Addis Ababa (Expressway)"
+      "createdAt": "2026-12-14T02:09:48.387Z"
     },
     {
       "id": "drv-4",
@@ -787,10 +721,7 @@
       "verificationStatus": "Verified",
       "badgeCode": "ADM-DRV-1044",
       "badgeQrPayload": "ADAMA-DRIVER-BADGE|ADM-DRV-1044|drv-4|veh-4|OR-3-D55019|AWA",
-      "createdAt": "2026-12-14T02:09:48.387Z",
-      "routeHistory": [],
-      "assignedRouteId": "rt-3",
-      "assignedRouteName": "Adama → Asella (Arsi)"
+      "createdAt": "2026-12-14T02:09:48.387Z"
     },
     {
       "id": "drv-5",
@@ -801,10 +732,7 @@
       "companyId": "cmp-4",
       "assignedVehicleId": "veh-6",
       "verificationStatus": "Pending",
-      "createdAt": "2026-12-14T02:09:48.387Z",
-      "routeHistory": [],
-      "assignedRouteId": "rt-5",
-      "assignedRouteName": "Adama → Bishoftu"
+      "createdAt": "2026-12-14T02:09:48.387Z"
     },
     {
       "id": "drv-6",
@@ -817,10 +745,7 @@
       "verificationStatus": "Verified",
       "badgeCode": "ADM-DRV-6041",
       "badgeQrPayload": "ADAMA-DRIVER-BADGE|ADM-DRV-6041|drv-6|veh-7|OR-3-M20418|ODA",
-      "createdAt": "2026-12-14T02:09:48.387Z",
-      "routeHistory": [],
-      "assignedRouteId": "rt-5",
-      "assignedRouteName": "Adama → Bishoftu"
+      "createdAt": "2026-12-14T02:09:48.387Z"
     },
     {
       "id": "drv-7",
@@ -833,10 +758,7 @@
       "verificationStatus": "Verified",
       "badgeCode": "ADM-DRV-7088",
       "badgeQrPayload": "ADAMA-DRIVER-BADGE|ADM-DRV-7088|drv-7|veh-8|AA-3-M88421|SLM",
-      "createdAt": "2026-12-14T02:09:48.387Z",
-      "routeHistory": [],
-      "assignedRouteId": "rt-1",
-      "assignedRouteName": "Adama → Addis Ababa (Expressway)"
+      "createdAt": "2026-12-14T02:09:48.387Z"
     },
     {
       "id": "drv-8",
@@ -849,10 +771,7 @@
       "verificationStatus": "Verified",
       "badgeCode": "ADM-DRV-8031",
       "badgeQrPayload": "ADAMA-DRIVER-BADGE|ADM-DRV-8031|drv-8|veh-9|OR-3-M31905|AWA",
-      "createdAt": "2026-12-14T02:09:48.387Z",
-      "routeHistory": [],
-      "assignedRouteId": "rt-11",
-      "assignedRouteName": "Adama → Mojo"
+      "createdAt": "2026-12-14T02:09:48.387Z"
     },
     {
       "id": "drv-9",
@@ -865,10 +784,7 @@
       "verificationStatus": "Verified",
       "badgeCode": "ADM-DRV-4102",
       "badgeQrPayload": "ADAMA-DRIVER-BADGE|ADM-DRV-4102|drv-9|veh-10|OR-3-M41023|ODA",
-      "createdAt": "2026-12-29T10:10:38.186Z",
-      "routeHistory": [],
-      "assignedRouteId": "rt-1",
-      "assignedRouteName": "Adama → Addis Ababa (Expressway)"
+      "createdAt": "2026-12-29T10:10:38.186Z"
     },
     {
       "id": "drv-10",
@@ -881,10 +797,7 @@
       "verificationStatus": "Verified",
       "badgeCode": "ADM-DRV-5528",
       "badgeQrPayload": "ADAMA-DRIVER-BADGE|ADM-DRV-5528|drv-10|veh-11|OR-3-M55280|AWA",
-      "createdAt": "2026-12-29T10:10:38.186Z",
-      "routeHistory": [],
-      "assignedRouteId": "rt-2",
-      "assignedRouteName": "Adama → Hawassa"
+      "createdAt": "2026-12-29T10:10:38.186Z"
     }
   ],
   "routes": [
@@ -1257,36 +1170,6 @@
           "notes": "Verified official highway route distance."
         }
       ]
-    },
-    {
-      "id": "rt-bff67c34",
-      "destinationId": "ADM-DST-012",
-      "name": "Adama → wonji",
-      "origin": "Adama",
-      "startingStation": "Adama Smart Station",
-      "destination": "wonji",
-      "region": "Oromia",
-      "zone": "east shewa",
-      "routeDescription": "Main highway corridor from Adama Smart Station via malkida to wonji.",
-      "intermediateStops": [
-        "malkida"
-      ],
-      "estimatedDurationMin": 30,
-      "distanceKm": 15,
-      "distanceVerified": true,
-      "distanceSource": "Ethiopian Roads Authority (ERA) Corridor Survey",
-      "distanceUpdatedAt": "2027-01-01T02:40:25.415Z",
-      "distanceUpdatedBy": "Tsegaye Birhanu (super admin)",
-      "distanceHistory": [
-        {
-          "distanceKm": 15,
-          "source": "Ethiopian Roads Authority (ERA) Corridor Survey",
-          "updatedBy": "Tsegaye Birhanu (super admin)",
-          "updatedAt": "2027-01-01T02:40:25.415Z",
-          "notes": "Initial registered road distance."
-        }
-      ],
-      "status": "Active"
     }
   ],
   "gates": [
@@ -1378,12 +1261,13 @@
       ],
       "status": "Departed",
       "published": true,
-      "lastStatusUpdatedAt": "2027-01-01T03:07:47.405Z",
+      "lastStatusUpdatedAt": "2026-12-31T15:56:45.388Z",
       "occupancy": {
-        "passengersInside": 14,
+        "passengersInside": 38,
         "source": "manual_update",
-        "updatedAt": "2027-01-01T03:07:47.405Z",
-        "updatedBy": "Tsegaye Birhanu (Station Staff)"
+        "updatedAt": "2026-12-14T02:05:48.388Z",
+        "updatedBy": "Chaltu Feyisa (Station Admin · Gate G1)",
+        "note": "Physical headcount including walk-up counter passengers."
       },
       "startedAt": "2026-12-31T15:56:45.388Z"
     },
@@ -2168,27 +2052,6 @@
       "authorityRef": "OTB-DIR-2026-14",
       "notes": "Level 3 Minibus (Adama–Mojo).",
       "updatedAt": "2026-10-01T08:00:00.000Z"
-    },
-    {
-      "id": "trf-82a38eb3",
-      "routeId": "rt-bff67c34",
-      "vehicleType": "Bus",
-      "serviceType": "Standard",
-      "officialFareEtb": 60,
-      "effectiveDate": "2027-01-01",
-      "authorityRef": "OTB-DIR-2026-24",
-      "updatedByName": "Tsegaye Birhanu",
-      "previousTariffRecords": [
-        {
-          "officialFareEtb": 50,
-          "effectiveDate": "2027-01-01",
-          "authorityRef": "OTB-DIR-2026-24",
-          "updatedByName": "Tsegaye Birhanu",
-          "recordedAt": "2027-01-01T02:42:10.263Z"
-        }
-      ],
-      "updatedAt": "2027-01-01T03:09:44.607Z",
-      "previousFareEtb": 50
     }
   ],
   "facilities": [
@@ -2502,193 +2365,6 @@
     }
   ],
   "auditLogs": [
-    {
-      "id": "aud-c9d6dda4",
-      "actorId": "usr-super",
-      "actorName": "Tsegaye Birhanu",
-      "actorRole": "super_admin",
-      "action": "USER_LOGOUT",
-      "targetType": "User",
-      "targetId": "usr-super",
-      "details": "Signed out and revoked session token.",
-      "createdAt": "2027-01-01T04:05:27.933Z"
-    },
-    {
-      "id": "aud-f7e538bb",
-      "actorId": "usr-super",
-      "actorName": "Tsegaye Birhanu",
-      "actorRole": "super_admin",
-      "action": "TARIFF_UPDATED",
-      "targetType": "Tariff",
-      "targetId": "trf-82a38eb3",
-      "details": "Updated Adama → wonji (Bus · Standard) from 50 to 60 ETB (OTB-DIR-2026-24).",
-      "createdAt": "2027-01-01T03:09:44.607Z"
-    },
-    {
-      "id": "aud-d933d3c6",
-      "actorId": "usr-super",
-      "actorName": "Tsegaye Birhanu",
-      "actorRole": "super_admin",
-      "action": "OCCUPANCY_UPDATED",
-      "targetType": "Schedule",
-      "targetId": "sch-1",
-      "details": "Manually updated passengers inside to 14/49.",
-      "createdAt": "2027-01-01T03:07:47.406Z"
-    },
-    {
-      "id": "aud-d59c78b3",
-      "actorId": "usr-employee",
-      "actorName": "Hanna Bekele",
-      "actorRole": "station_employee",
-      "action": "USER_LOGOUT",
-      "targetType": "User",
-      "targetId": "usr-employee",
-      "details": "Signed out and revoked session token.",
-      "createdAt": "2027-01-01T02:55:39.270Z"
-    },
-    {
-      "id": "aud-816e2e45",
-      "actorId": "usr-super",
-      "actorName": "Tsegaye Birhanu",
-      "actorRole": "super_admin",
-      "action": "DRIVER_REGISTERED",
-      "targetType": "Driver",
-      "targetId": "OR-258963",
-      "details": "Registered driver natii (QR Badge ADM-DRV-8963, route Unassigned).",
-      "createdAt": "2027-01-01T02:49:25.118Z"
-    },
-    {
-      "id": "aud-84d109f0",
-      "actorId": "usr-super",
-      "actorName": "Tsegaye Birhanu",
-      "actorRole": "super_admin",
-      "action": "DRIVER_VERIFICATION_CHANGED",
-      "targetType": "Driver",
-      "targetId": "nati",
-      "details": "Set to Verified.",
-      "createdAt": "2027-01-01T02:47:58.982Z"
-    },
-    {
-      "id": "aud-1ae2fa01",
-      "actorId": "usr-super",
-      "actorName": "Tsegaye Birhanu",
-      "actorRole": "super_admin",
-      "action": "DRIVER_REGISTERED",
-      "targetType": "Driver",
-      "targetId": "OR-147852",
-      "details": "Registered driver nati (QR Badge ADM-DRV-7852, route Unassigned).",
-      "createdAt": "2027-01-01T02:46:34.095Z"
-    },
-    {
-      "id": "aud-e631ec11",
-      "actorId": "usr-super",
-      "actorName": "Tsegaye Birhanu",
-      "actorRole": "super_admin",
-      "action": "TARIFF_CREATED",
-      "targetType": "Tariff",
-      "targetId": "trf-82a38eb3",
-      "details": "Published Adama → wonji (Bus · Standard) 50 ETB.",
-      "createdAt": "2027-01-01T02:42:10.263Z"
-    },
-    {
-      "id": "aud-4327ad7f",
-      "actorId": "usr-super",
-      "actorName": "Tsegaye Birhanu",
-      "actorRole": "super_admin",
-      "action": "ROUTE_CREATED",
-      "targetType": "Route",
-      "targetId": "ADM-DST-012 (Adama → wonji)",
-      "details": "15 km · Oromia/east shewa",
-      "createdAt": "2027-01-01T02:40:25.415Z"
-    },
-    {
-      "id": "aud-c1cf8fd2",
-      "actorId": "usr-super",
-      "actorName": "Tsegaye Birhanu",
-      "actorRole": "super_admin",
-      "action": "USER_LOGIN",
-      "targetType": "User",
-      "targetId": "usr-super",
-      "details": "Authenticated via private staff sign-in with two-step verification.",
-      "createdAt": "2027-01-01T02:36:22.190Z"
-    },
-    {
-      "id": "aud-64d911f7",
-      "actorId": "usr-employee",
-      "actorName": "Hanna Bekele",
-      "actorRole": "station_employee",
-      "action": "USER_LOGIN",
-      "targetType": "User",
-      "targetId": "usr-employee",
-      "details": "Authenticated via private staff sign-in.",
-      "createdAt": "2027-01-01T02:26:09.950Z"
-    },
-    {
-      "id": "aud-491a3fa0",
-      "actorId": "usr-station",
-      "actorName": "Chaltu Feyisa",
-      "actorRole": "station_admin",
-      "action": "USER_LOGIN",
-      "targetType": "User",
-      "targetId": "usr-station",
-      "details": "Authenticated via private staff sign-in with two-step verification.",
-      "createdAt": "2027-01-01T01:08:49.927Z"
-    },
-    {
-      "id": "aud-46c59a51",
-      "actorId": "usr-station",
-      "actorName": "Chaltu Feyisa",
-      "actorRole": "station_admin",
-      "action": "ADMIN_2FA_ENROLLED",
-      "targetType": "User",
-      "targetId": "usr-station",
-      "details": "Administrator enrolled two-step verification.",
-      "createdAt": "2027-01-01T01:08:49.927Z"
-    },
-    {
-      "id": "aud-e808de74",
-      "actorId": "usr-super",
-      "actorName": "Tsegaye Birhanu",
-      "actorRole": "super_admin",
-      "action": "USER_LOGIN",
-      "targetType": "User",
-      "targetId": "usr-super",
-      "details": "Authenticated via private staff sign-in with two-step verification.",
-      "createdAt": "2027-01-01T00:56:22.141Z"
-    },
-    {
-      "id": "aud-9c34c9c7",
-      "actorId": "usr-super",
-      "actorName": "Tsegaye Birhanu",
-      "actorRole": "super_admin",
-      "action": "ADMIN_2FA_ENROLLED",
-      "targetType": "User",
-      "targetId": "usr-super",
-      "details": "Administrator enrolled two-step verification.",
-      "createdAt": "2027-01-01T00:56:22.141Z"
-    },
-    {
-      "id": "aud-223e2b74",
-      "actorId": "usr-employee",
-      "actorName": "Hanna Bekele",
-      "actorRole": "station_employee",
-      "action": "USER_LOGOUT",
-      "targetType": "User",
-      "targetId": "usr-employee",
-      "details": "Signed out and revoked session token.",
-      "createdAt": "2027-01-01T00:47:59.899Z"
-    },
-    {
-      "id": "aud-c50a630a",
-      "actorId": "usr-employee",
-      "actorName": "Hanna Bekele",
-      "actorRole": "station_employee",
-      "action": "USER_LOGIN",
-      "targetType": "User",
-      "targetId": "usr-employee",
-      "details": "Authenticated via private staff sign-in.",
-      "createdAt": "2027-01-01T00:45:17.198Z"
-    },
     {
       "id": "aud-8e09940e",
       "actorId": "usr-employee",
@@ -3605,6 +3281,159 @@
   ],
   "vehicleGateLogs": [
     {
+      "id": "vgate-812d2f2f",
+      "logCode": "GATE-2026-0119",
+      "direction": "Exit",
+      "driverId": "drv-3",
+      "driverName": "Mekonnen Tesfaye",
+      "badgeCode": "ADM-DRV-0912",
+      "vehicleId": "veh-3",
+      "vehicleCode": "ADM-BUS-7410",
+      "expectedPlate": "AA-3-C77410",
+      "companyId": "cmp-2",
+      "companyName": "Selam Express Bus Line",
+      "assignedRouteName": "Adama → Addis Ababa (Expressway)",
+      "destination": "Addis Ababa",
+      "gateCheckpoint": "Exit Gate B",
+      "barrierCommand": "KEEP_CLOSED",
+      "barrierStatus": "NOT_CONFIGURED",
+      "previousVehicleStatus": "Inside Station",
+      "newVehicleStatus": "Departed",
+      "assignedTripId": "sch-1",
+      "assignedTripStatus": "Departed",
+      "plateVerificationStatus": "Not Used",
+      "scanMethod": "Automatic QR",
+      "entryTimestamp": "2026-12-14T01:41:48.387Z",
+      "dwellMinutes": 25335,
+      "capturedAt": "2026-12-31T15:56:45.388Z",
+      "syncedOffline": false,
+      "scannedByUserId": "usr-employee",
+      "scannedByName": "Hanna Bekele",
+      "scannedByRole": "station_employee",
+      "timestamp": "2026-12-31T15:56:45.388Z",
+      "exitFeeEtb": 65,
+      "exitFeeStatus": "paid_manual",
+      "exitTicketId": "ext-f0ba8e25-a",
+      "exitTicketNumber": "ADM-EXT-2026-0007",
+      "walletBalanceAfterEtb": 25
+    },
+    {
+      "id": "vgate-512d1de5",
+      "logCode": "GATE-2026-0118",
+      "direction": "Exit",
+      "driverId": "drv-7",
+      "driverName": "Samuel Teshome",
+      "badgeCode": "ADM-DRV-7088",
+      "vehicleId": "veh-8",
+      "vehicleCode": "ADM-MIN-8421",
+      "expectedPlate": "AA-3-M88421",
+      "companyId": "cmp-2",
+      "companyName": "Selam Express Bus Line",
+      "assignedRouteName": "Adama → Addis Ababa (Expressway)",
+      "destination": "Addis Ababa",
+      "gateCheckpoint": "Exit Gate B",
+      "scannerDeviceId": "scn-exit-1",
+      "scannerDeviceCode": "SCN-EXIT-01",
+      "scannerType": "Fixed Network",
+      "barrierCommand": "OPEN_GATE",
+      "barrierStatus": "OPEN_TRIGGERED",
+      "previousVehicleStatus": "Inside Station",
+      "newVehicleStatus": "Departed",
+      "assignedTripId": "sch-8",
+      "assignedTripStatus": "Departed",
+      "plateVerificationStatus": "Not Used",
+      "scanMethod": "Automatic QR",
+      "entryTimestamp": "2026-12-14T01:47:48.388Z",
+      "dwellMinutes": 25328,
+      "capturedAt": "2026-12-31T15:56:06.300Z",
+      "syncedOffline": false,
+      "scannedByUserId": "usr-employee",
+      "scannedByName": "Hanna Bekele",
+      "scannedByRole": "station_employee",
+      "timestamp": "2026-12-31T15:56:06.307Z",
+      "exitFeeEtb": 65,
+      "exitFeeStatus": "paid_wallet",
+      "exitTicketId": "ext-d3861ffa-9",
+      "exitTicketNumber": "ADM-EXT-2026-0006",
+      "walletBalanceAfterEtb": 135
+    },
+    {
+      "id": "vgate-26549f5a",
+      "logCode": "GATE-2026-0117",
+      "direction": "Exit",
+      "driverId": "drv-9",
+      "driverName": "Tolesa Hundessa",
+      "badgeCode": "ADM-DRV-4102",
+      "vehicleId": "veh-10",
+      "vehicleCode": "ADM-MIN-4102",
+      "expectedPlate": "OR-3-M41023",
+      "companyId": "cmp-1",
+      "companyName": "Oda Intercity Transport S.C.",
+      "assignedRouteName": "Adama → Addis Ababa (Expressway)",
+      "destination": "Addis Ababa",
+      "gateCheckpoint": "Exit Gate B",
+      "scannerDeviceId": "scn-exit-1",
+      "scannerDeviceCode": "SCN-EXIT-01",
+      "scannerType": "Fixed Network",
+      "barrierCommand": "OPEN_GATE",
+      "barrierStatus": "OPEN_TRIGGERED",
+      "previousVehicleStatus": "Inside Station",
+      "newVehicleStatus": "Departed",
+      "plateVerificationStatus": "Not Used",
+      "scanMethod": "Automatic QR",
+      "entryTimestamp": "2026-12-29T09:52:38.187Z",
+      "dwellMinutes": 3243,
+      "capturedAt": "2026-12-31T15:55:31.389Z",
+      "syncedOffline": false,
+      "scannedByUserId": "usr-employee",
+      "scannedByName": "Hanna Bekele",
+      "scannedByRole": "station_employee",
+      "timestamp": "2026-12-31T15:55:31.396Z",
+      "exitFeeEtb": 65,
+      "exitFeeStatus": "paid_wallet",
+      "exitTicketId": "ext-ecb469b6-0",
+      "exitTicketNumber": "ADM-EXT-2026-0005",
+      "walletBalanceAfterEtb": 135
+    },
+    {
+      "id": "vgate-4572d6e9",
+      "logCode": "GATE-2026-0116",
+      "direction": "Exit",
+      "driverId": "drv-10",
+      "driverName": "Kebede Lemma",
+      "badgeCode": "ADM-DRV-5528",
+      "vehicleId": "veh-11",
+      "vehicleCode": "ADM-MIN-5528",
+      "expectedPlate": "OR-3-M55280",
+      "companyId": "cmp-3",
+      "companyName": "Awash Valley Coach",
+      "assignedRouteName": "Adama → Hawassa",
+      "destination": "Hawassa",
+      "gateCheckpoint": "Exit Gate B",
+      "scannerDeviceId": "scn-exit-1",
+      "scannerDeviceCode": "SCN-EXIT-01",
+      "scannerType": "Fixed Network",
+      "barrierCommand": "OPEN_GATE",
+      "barrierStatus": "OPEN_TRIGGERED",
+      "previousVehicleStatus": "Inside Station",
+      "newVehicleStatus": "Departed",
+      "plateVerificationStatus": "Not Used",
+      "scanMethod": "Automatic QR",
+      "entryTimestamp": "2026-12-29T09:45:38.187Z",
+      "dwellMinutes": 3248,
+      "capturedAt": "2026-12-31T15:54:02.893Z",
+      "syncedOffline": false,
+      "scannedByUserId": "usr-employee",
+      "scannedByName": "Hanna Bekele",
+      "scannedByRole": "station_employee",
+      "timestamp": "2026-12-31T15:54:02.905Z",
+      "exitFeeEtb": 120,
+      "exitFeeStatus": "paid_wallet",
+      "exitTicketId": "ext-333a9343-7",
+      "exitTicketNumber": "ADM-EXT-2026-0004",
+      "walletBalanceAfterEtb": 80
+    },
+    {
       "id": "vgate-4e3042df",
       "logCode": "GATE-2026-0115",
       "direction": "Exit",
@@ -3868,159 +3697,6 @@
       "scannedByName": "Chaltu Feyisa",
       "scannedByRole": "station_admin",
       "timestamp": "2026-12-31T16:42:22.538Z"
-    },
-    {
-      "id": "vgate-812d2f2f",
-      "logCode": "GATE-2026-0119",
-      "direction": "Exit",
-      "driverId": "drv-3",
-      "driverName": "Mekonnen Tesfaye",
-      "badgeCode": "ADM-DRV-0912",
-      "vehicleId": "veh-3",
-      "vehicleCode": "ADM-BUS-7410",
-      "expectedPlate": "AA-3-C77410",
-      "companyId": "cmp-2",
-      "companyName": "Selam Express Bus Line",
-      "assignedRouteName": "Adama → Addis Ababa (Expressway)",
-      "destination": "Addis Ababa",
-      "gateCheckpoint": "Exit Gate B",
-      "barrierCommand": "KEEP_CLOSED",
-      "barrierStatus": "NOT_CONFIGURED",
-      "previousVehicleStatus": "Inside Station",
-      "newVehicleStatus": "Departed",
-      "assignedTripId": "sch-1",
-      "assignedTripStatus": "Departed",
-      "plateVerificationStatus": "Not Used",
-      "scanMethod": "Automatic QR",
-      "entryTimestamp": "2026-12-14T01:41:48.387Z",
-      "dwellMinutes": 25335,
-      "capturedAt": "2026-12-31T15:56:45.388Z",
-      "syncedOffline": false,
-      "scannedByUserId": "usr-employee",
-      "scannedByName": "Hanna Bekele",
-      "scannedByRole": "station_employee",
-      "timestamp": "2026-12-31T15:56:45.388Z",
-      "exitFeeEtb": 65,
-      "exitFeeStatus": "paid_manual",
-      "exitTicketId": "ext-f0ba8e25-a",
-      "exitTicketNumber": "ADM-EXT-2026-0007",
-      "walletBalanceAfterEtb": 25
-    },
-    {
-      "id": "vgate-512d1de5",
-      "logCode": "GATE-2026-0118",
-      "direction": "Exit",
-      "driverId": "drv-7",
-      "driverName": "Samuel Teshome",
-      "badgeCode": "ADM-DRV-7088",
-      "vehicleId": "veh-8",
-      "vehicleCode": "ADM-MIN-8421",
-      "expectedPlate": "AA-3-M88421",
-      "companyId": "cmp-2",
-      "companyName": "Selam Express Bus Line",
-      "assignedRouteName": "Adama → Addis Ababa (Expressway)",
-      "destination": "Addis Ababa",
-      "gateCheckpoint": "Exit Gate B",
-      "scannerDeviceId": "scn-exit-1",
-      "scannerDeviceCode": "SCN-EXIT-01",
-      "scannerType": "Fixed Network",
-      "barrierCommand": "OPEN_GATE",
-      "barrierStatus": "OPEN_TRIGGERED",
-      "previousVehicleStatus": "Inside Station",
-      "newVehicleStatus": "Departed",
-      "assignedTripId": "sch-8",
-      "assignedTripStatus": "Departed",
-      "plateVerificationStatus": "Not Used",
-      "scanMethod": "Automatic QR",
-      "entryTimestamp": "2026-12-14T01:47:48.388Z",
-      "dwellMinutes": 25328,
-      "capturedAt": "2026-12-31T15:56:06.300Z",
-      "syncedOffline": false,
-      "scannedByUserId": "usr-employee",
-      "scannedByName": "Hanna Bekele",
-      "scannedByRole": "station_employee",
-      "timestamp": "2026-12-31T15:56:06.307Z",
-      "exitFeeEtb": 65,
-      "exitFeeStatus": "paid_wallet",
-      "exitTicketId": "ext-d3861ffa-9",
-      "exitTicketNumber": "ADM-EXT-2026-0006",
-      "walletBalanceAfterEtb": 135
-    },
-    {
-      "id": "vgate-26549f5a",
-      "logCode": "GATE-2026-0117",
-      "direction": "Exit",
-      "driverId": "drv-9",
-      "driverName": "Tolesa Hundessa",
-      "badgeCode": "ADM-DRV-4102",
-      "vehicleId": "veh-10",
-      "vehicleCode": "ADM-MIN-4102",
-      "expectedPlate": "OR-3-M41023",
-      "companyId": "cmp-1",
-      "companyName": "Oda Intercity Transport S.C.",
-      "assignedRouteName": "Adama → Addis Ababa (Expressway)",
-      "destination": "Addis Ababa",
-      "gateCheckpoint": "Exit Gate B",
-      "scannerDeviceId": "scn-exit-1",
-      "scannerDeviceCode": "SCN-EXIT-01",
-      "scannerType": "Fixed Network",
-      "barrierCommand": "OPEN_GATE",
-      "barrierStatus": "OPEN_TRIGGERED",
-      "previousVehicleStatus": "Inside Station",
-      "newVehicleStatus": "Departed",
-      "plateVerificationStatus": "Not Used",
-      "scanMethod": "Automatic QR",
-      "entryTimestamp": "2026-12-29T09:52:38.187Z",
-      "dwellMinutes": 3243,
-      "capturedAt": "2026-12-31T15:55:31.389Z",
-      "syncedOffline": false,
-      "scannedByUserId": "usr-employee",
-      "scannedByName": "Hanna Bekele",
-      "scannedByRole": "station_employee",
-      "timestamp": "2026-12-31T15:55:31.396Z",
-      "exitFeeEtb": 65,
-      "exitFeeStatus": "paid_wallet",
-      "exitTicketId": "ext-ecb469b6-0",
-      "exitTicketNumber": "ADM-EXT-2026-0005",
-      "walletBalanceAfterEtb": 135
-    },
-    {
-      "id": "vgate-4572d6e9",
-      "logCode": "GATE-2026-0116",
-      "direction": "Exit",
-      "driverId": "drv-10",
-      "driverName": "Kebede Lemma",
-      "badgeCode": "ADM-DRV-5528",
-      "vehicleId": "veh-11",
-      "vehicleCode": "ADM-MIN-5528",
-      "expectedPlate": "OR-3-M55280",
-      "companyId": "cmp-3",
-      "companyName": "Awash Valley Coach",
-      "assignedRouteName": "Adama → Hawassa",
-      "destination": "Hawassa",
-      "gateCheckpoint": "Exit Gate B",
-      "scannerDeviceId": "scn-exit-1",
-      "scannerDeviceCode": "SCN-EXIT-01",
-      "scannerType": "Fixed Network",
-      "barrierCommand": "OPEN_GATE",
-      "barrierStatus": "OPEN_TRIGGERED",
-      "previousVehicleStatus": "Inside Station",
-      "newVehicleStatus": "Departed",
-      "plateVerificationStatus": "Not Used",
-      "scanMethod": "Automatic QR",
-      "entryTimestamp": "2026-12-29T09:45:38.187Z",
-      "dwellMinutes": 3248,
-      "capturedAt": "2026-12-31T15:54:02.893Z",
-      "syncedOffline": false,
-      "scannedByUserId": "usr-employee",
-      "scannedByName": "Hanna Bekele",
-      "scannedByRole": "station_employee",
-      "timestamp": "2026-12-31T15:54:02.905Z",
-      "exitFeeEtb": 120,
-      "exitFeeStatus": "paid_wallet",
-      "exitTicketId": "ext-333a9343-7",
-      "exitTicketNumber": "ADM-EXT-2026-0004",
-      "walletBalanceAfterEtb": 80
     },
     {
       "id": "vgate-5",
@@ -4355,35 +4031,7 @@
     }
   ],
   "newsPosts": [],
-  "fareHistory": [
-    {
-      "id": "fhr-58ff0705",
-      "routeId": "rt-bff67c34",
-      "routeName": "Adama → wonji",
-      "vehicleType": "Bus",
-      "serviceType": "Standard",
-      "previousFareEtb": 50,
-      "newFareEtb": 60,
-      "effectiveDate": "2027-01-01",
-      "authorityRef": "OTB-DIR-2026-24",
-      "approvedByName": "Tsegaye Birhanu",
-      "approvedByRole": "super_admin",
-      "recordedAt": "2027-01-01T03:09:44.607Z"
-    },
-    {
-      "id": "fhr-9fe1ac6d",
-      "routeId": "rt-bff67c34",
-      "routeName": "Adama → wonji",
-      "vehicleType": "Bus",
-      "serviceType": "Standard",
-      "newFareEtb": 50,
-      "effectiveDate": "2027-01-01",
-      "authorityRef": "OTB-DIR-2026-24",
-      "approvedByName": "Tsegaye Birhanu",
-      "approvedByRole": "super_admin",
-      "recordedAt": "2027-01-01T02:42:10.263Z"
-    }
-  ],
+  "fareHistory": [],
   "newsMedia": {},
   "parcels": [],
   "parcelPayments": [],

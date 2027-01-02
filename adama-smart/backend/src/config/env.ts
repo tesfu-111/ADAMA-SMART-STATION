@@ -3,8 +3,8 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-export const PORT = Number(process.env.PORT || 5000);
-export const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:5173';
+export const PORT = Number(process.env.PORT || 3000);
+export const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
 export const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 export const TICKET_SIGNING_SECRET = process.env.TICKET_SIGNING_SECRET || crypto.randomBytes(32).toString('hex');
 

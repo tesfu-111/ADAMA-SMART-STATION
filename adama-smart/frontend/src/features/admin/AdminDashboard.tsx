@@ -61,13 +61,10 @@ import {
 import type {
   Driver,
   GateStatus,
-  LanguageCode,
   LostFoundStatus,
   QueueEntryStatus,
   UserAccount,
   UserRole,
-  Vehicle,
-  VehicleLevelNameMap,
   VerificationStatus,
 } from '@/types';
 import { DestinationTariffManager } from './DestinationTariffManager';
@@ -102,17 +99,15 @@ interface AdminDashboardProps {
   user: UserAccount;
   token: string;
   t: TranslationBundle;
-  language?: LanguageCode;
   onRefreshPublic: () => void;
   embeddedSection?: AdminSection;
   onOpenNews?: (postIdOrSlug?: string) => void;
   onOpenParcelTracker?: (trackingNumber: string) => void;
 }
 
-export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, token, t, language = 'en', onRefreshPublic, embeddedSection, onOpenNews, onOpenParcelTracker }) => {
+export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, token, t, onRefreshPublic, embeddedSection, onOpenNews, onOpenParcelTracker }) => {
   const isCompanyOnly = user.role === 'company_admin';
   const isSuperAdmin = user.role === 'super_admin';
-  const canManageRecords = user.role === 'station_admin' || user.role === 'super_admin';
 
   const [localSection, setSection] = useState<AdminSection>(embeddedSection || 'overview');
   const section = embeddedSection || localSection;
@@ -141,32 +136,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, token, t, 
     managingAgencyNameOm: 'Ejensii Geejjiba Magaalaa Adaamaa',
     managingAgencyNameAm: 'የአዳማ ከተማ ትራንስፖርት ኤጀንሲ',
   });
-  const [levelNamesForm, setLevelNamesForm] = useState<VehicleLevelNameMap>({
-    '1': { ...DEFAULT_VEHICLE_LEVEL_NAMES['1'] },
-    '2': { ...DEFAULT_VEHICLE_LEVEL_NAMES['2'] },
-    '3': { ...DEFAULT_VEHICLE_LEVEL_NAMES['3'] },
-  });
-  const [vehicleTypeFilter, setVehicleTypeFilter] = useState<'all' | 'Minibus' | 'Bus'>('all');
-  const [vehicleLevelFilter, setVehicleLevelFilter] = useState<'all' | '1' | '2' | '3'>('all');
-  const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
-  const [editVehForm, setEditVehForm] = useState({
-    vehicleType: 'Minibus' as 'Minibus' | 'Bus',
-    vehicleLevel: 2 as 1 | 2 | 3,
-    model: '',
-    capacity: 14,
-    insurancePolicy: '',
-    assignedRouteId: '',
-    driverId: '',
-    routeChangeReason: '',
-    routeChangeEffectiveDate: new Date().toISOString().slice(0, 10),
-  });
-  const [routeChangeDriver, setRouteChangeDriver] = useState<Driver | null>(null);
-  const [routeChangeForm, setRouteChangeForm] = useState({
-    newRouteId: '',
-    reason: '',
-    effectiveDate: new Date().toISOString().slice(0, 10),
-  });
-  const [routeHistoryDriver, setRouteHistoryDriver] = useState<Driver | null>(null);
   const [tourismUrlInput, setTourismUrlInput] = useState('');
   const [tourismUrlError, setTourismUrlError] = useState<string | null>(null);
   const [footerForm, setFooterForm] = useState({
@@ -183,8 +152,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, token, t, 
   const [footerFormError, setFooterFormError] = useState<string | null>(null);
 
   useEffect(() => {
-    setTourismUrlInput(data?.settings.oromiaTourismUrl || '');
-  }, [data?.settings.oromiaTourismUrl]);
+  setTourismUrlInput(data?.settings?.oromiaTourismUrl || '');
+  }, [data?.settings?.oromiaTourismUrl]);
 
   useEffect(() => {
     if (!data?.settings) return;
@@ -240,21 +209,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, token, t, 
         managingAgencyNameAm: agencyForm.managingAgencyNameAm.trim(),
       },
       'Managing agency name updated across the station portal.'
-    );
-  }
-
-  useEffect(() => {
-    if (!data?.settings) return;
-    setLevelNamesForm(resolveVehicleLevelNames(data.settings));
-  }, [data?.settings.vehicleLevelNames]);
-
-  function handleSaveVehicleLevelNames(e: React.FormEvent) {
-    e.preventDefault();
-    void mutate(
-      '/api/admin/settings',
-      'PATCH',
-      { vehicleLevelNames: levelNamesForm },
-      'Vehicle level names updated in English, Afaan Oromo, and Amharic.'
     );
   }
 
@@ -834,10 +788,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, token, t, 
         {section === 'gate_access' && !isCompanyOnly && (
           <StationGateScanner
             token={token}
-            canScan={canManageRecords}
-            canManageRecords={canManageRecords}
-            settings={data.settings}
-            language={language}
+            canScan={user.role === 'station_admin' || user.role === 'super_admin'}
             drivers={data.drivers}
             vehicles={data.vehicles}
             companies={data.companies}
@@ -1072,13 +1023,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, token, t, 
                                 variant="link"
                                 key={st}
                                 type="button"
-                                onClick={() => {
-                                  setRouteChangeDriver(d);
-                                  setRouteChangeForm({
-                                    newRouteId: d.assignedRouteId || data.routes[0]?.id || '',
-                                    reason: '',
-                                    effectiveDate: new Date().toISOString().slice(0, 10),
-                                  });
+                                onClick={async () => {
+                                  setError(null);
+                                  setFeedback(null);
+                                  try {
+                                    const res = await apiRequest<{ driver: Driver }>(`/api/admin/drivers/${d.id}/verify`, {
+                                      method: 'PATCH',
+                                      token,
+                                      body: { verificationStatus: st },
+                                    });
+                                    setFeedback(`Driver ${d.fullName} set to ${st}.`);
+                                    if (qrDriver?.id === d.id) setQrDriver(res.driver);
+                                    await loadOverview();
+                                    onRefreshPublic();
+                                  } catch (err) {
+                                    setError(err instanceof Error ? err.message : 'Status update failed.');
+                                  }
                                 }}
                               >
                                 {st}
@@ -2007,9 +1967,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, token, t, 
           <div className="space-y-6">
             <AdminExitFeeManager
               token={token}
-              language={language}
-              settings={data.settings}
-              canEditFees={canManageRecords}
+              canEditFees={user.role === 'super_admin' || user.role === 'station_admin'}
             />
             <AdminFinancePanel token={token} />
           </div>
@@ -2131,228 +2089,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, token, t, 
             </div>
           </Card>
         </Modal>
-      )}
-
-      {/* Edit Vehicle Modal */}
-      {editingVehicle && canManageRecords && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              const routeChanged =
-                editVehForm.assignedRouteId && editVehForm.assignedRouteId !== (editingVehicle.assignedRouteId || '');
-              const body: Record<string, unknown> = {
-                vehicleType: editVehForm.vehicleType,
-                vehicleLevel: editVehForm.vehicleLevel,
-                model: editVehForm.model,
-                capacity: Number(editVehForm.capacity),
-                insurancePolicy: editVehForm.insurancePolicy,
-                assignedRouteId: editVehForm.assignedRouteId,
-                driverId: editVehForm.driverId || undefined,
-              };
-              if (routeChanged) {
-                body.reason = editVehForm.routeChangeReason.trim();
-                body.effectiveDate = editVehForm.routeChangeEffectiveDate;
-              }
-              await mutate(
-                `/api/admin/vehicles/${editingVehicle.id}`,
-                'PATCH',
-                body,
-                `Updated vehicle ${editingVehicle.registrationNumber}.`
-              );
-              setEditingVehicle(null);
-            }}
-            className="bg-white border border-slate-200 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl text-xs"
-          >
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <h3 className="text-base font-bold text-slate-900">
-                Edit Vehicle · <span className="font-mono">{editingVehicle.registrationNumber}</span>
-              </h3>
-              <button type="button" onClick={() => setEditingVehicle(null)} className="p-1 rounded hover:bg-slate-100 cursor-pointer">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="grid sm:grid-cols-2 gap-3">
-              <label className="space-y-1">
-                <span className="font-semibold text-slate-700">Vehicle Type *</span>
-                <select
-                  required
-                  value={editVehForm.vehicleType}
-                  onChange={(e) => setEditVehForm({ ...editVehForm, vehicleType: e.target.value as 'Minibus' | 'Bus' })}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"
-                >
-                  <option value="Minibus">Minibus</option>
-                  <option value="Bus">Bus</option>
-                </select>
-              </label>
-              <label className="space-y-1">
-                <span className="font-semibold text-slate-700">Vehicle Level *</span>
-                <select
-                  required
-                  value={editVehForm.vehicleLevel}
-                  onChange={(e) => setEditVehForm({ ...editVehForm, vehicleLevel: Number(e.target.value) as 1 | 2 | 3 })}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"
-                >
-                  {VEHICLE_LEVEL_OPTIONS.map((lvl) => (
-                    <option key={lvl} value={lvl}>
-                      {getVehicleLevelLabel(lvl, data.settings, language)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="space-y-1">
-                <span className="font-semibold text-slate-700">Model *</span>
-                <input required value={editVehForm.model} onChange={(e) => setEditVehForm({ ...editVehForm, model: e.target.value })} className="w-full px-3 py-2 border border-slate-300 rounded-lg" />
-              </label>
-              <label className="space-y-1">
-                <span className="font-semibold text-slate-700">Capacity *</span>
-                <input required type="number" min={4} max={75} value={editVehForm.capacity} onChange={(e) => setEditVehForm({ ...editVehForm, capacity: Number(e.target.value) })} className="w-full px-3 py-2 border border-slate-300 rounded-lg" />
-              </label>
-              <label className="space-y-1 sm:col-span-2">
-                <span className="font-semibold text-slate-700">Assigned Route *</span>
-                <select
-                  required
-                  value={editVehForm.assignedRouteId}
-                  onChange={(e) => setEditVehForm({ ...editVehForm, assignedRouteId: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"
-                >
-                  {data.routes.map((rt) => (
-                    <option key={rt.id} value={rt.id}>{rt.name} ({rt.destination})</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            {editVehForm.assignedRouteId !== (editingVehicle.assignedRouteId || '') && (
-              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2.5">
-                <p className="font-semibold text-amber-950">Route change detected — reason and effective date are required.</p>
-                <div className="grid sm:grid-cols-2 gap-2.5">
-                  <input
-                    required
-                    minLength={3}
-                    placeholder="Reason for route change"
-                    value={editVehForm.routeChangeReason}
-                    onChange={(e) => setEditVehForm({ ...editVehForm, routeChangeReason: e.target.value })}
-                    className="px-3 py-2 border border-amber-300 rounded-lg bg-white"
-                  />
-                  <input
-                    required
-                    type="date"
-                    value={editVehForm.routeChangeEffectiveDate}
-                    onChange={(e) => setEditVehForm({ ...editVehForm, routeChangeEffectiveDate: e.target.value })}
-                    className="px-3 py-2 border border-amber-300 rounded-lg bg-white"
-                  />
-                </div>
-              </div>
-            )}
-            <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setEditingVehicle(null)} className="px-4 py-2 border border-slate-300 rounded-lg font-semibold cursor-pointer">Cancel</button>
-              <button type="submit" className="px-4 py-2 bg-[#4FB3DA] text-[#0F2342] rounded-lg font-semibold cursor-pointer">Save Changes</button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* Change Driver Route Modal */}
-      {routeChangeDriver && canManageRecords && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              await mutate(
-                `/api/admin/drivers/${routeChangeDriver.id}/change-route`,
-                'POST',
-                {
-                  newRouteId: routeChangeForm.newRouteId,
-                  reason: routeChangeForm.reason.trim(),
-                  effectiveDate: routeChangeForm.effectiveDate,
-                },
-                `Route updated for ${routeChangeDriver.fullName}.`
-              );
-              setRouteChangeDriver(null);
-            }}
-            className="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl text-xs"
-          >
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <h3 className="text-base font-bold text-slate-900">Change Route · {routeChangeDriver.fullName}</h3>
-              <button type="button" onClick={() => setRouteChangeDriver(null)} className="p-1 rounded hover:bg-slate-100 cursor-pointer">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <p className="text-slate-600">
-              Current Route: <strong>{routeChangeDriver.assignedRouteName || 'Unassigned'}</strong>. Only Station/Super Administrators may change a driver&rsquo;s route.
-            </p>
-            <label className="block space-y-1">
-              <span className="font-semibold text-slate-700">New Route *</span>
-              <select
-                required
-                value={routeChangeForm.newRouteId}
-                onChange={(e) => setRouteChangeForm({ ...routeChangeForm, newRouteId: e.target.value })}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"
-              >
-                {data.routes.map((rt) => (
-                  <option key={rt.id} value={rt.id}>{rt.name} ({rt.destination})</option>
-                ))}
-              </select>
-            </label>
-            <label className="block space-y-1">
-              <span className="font-semibold text-slate-700">Reason *</span>
-              <textarea
-                required
-                minLength={3}
-                rows={2}
-                placeholder="Official reason approved by Adama City Transport Agency..."
-                value={routeChangeForm.reason}
-                onChange={(e) => setRouteChangeForm({ ...routeChangeForm, reason: e.target.value })}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg"
-              />
-            </label>
-            <label className="block space-y-1">
-              <span className="font-semibold text-slate-700">Effective Date *</span>
-              <input
-                required
-                type="date"
-                value={routeChangeForm.effectiveDate}
-                onChange={(e) => setRouteChangeForm({ ...routeChangeForm, effectiveDate: e.target.value })}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg"
-              />
-            </label>
-            <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setRouteChangeDriver(null)} className="px-4 py-2 border border-slate-300 rounded-lg font-semibold cursor-pointer">Cancel</button>
-              <button type="submit" className="px-4 py-2 bg-[#4FB3DA] text-[#0F2342] rounded-lg font-semibold cursor-pointer">Save Route Change</button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* Driver Route History Modal */}
-      {routeHistoryDriver && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl text-xs">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <h3 className="text-base font-bold text-slate-900">Route Assignment History · {routeHistoryDriver.fullName}</h3>
-              <button type="button" onClick={() => setRouteHistoryDriver(null)} className="p-1 rounded hover:bg-slate-100 cursor-pointer">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            {(routeHistoryDriver.routeHistory || []).length === 0 ? (
-              <p className="text-slate-500 py-4 text-center">No route changes recorded for this driver yet.</p>
-            ) : (
-              <div className="divide-y divide-slate-100 max-h-80 overflow-y-auto">
-                {(routeHistoryDriver.routeHistory || []).map((rh) => (
-                  <div key={rh.id} className="py-3 space-y-1">
-                    <p className="font-bold text-slate-900">
-                      {rh.oldRouteName} → <span className="text-[#065F46]">{rh.newRouteName}</span>
-                    </p>
-                    <p className="text-slate-600">Reason: {rh.reason}</p>
-                    <p className="text-[11px] text-slate-500 font-mono">
-                      Effective: {rh.effectiveDate} · Changed by {rh.changedByName} · {formatDateTimeEAT(rh.changedAt)}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
       )}
 
       {/* Authorized Staff QR Ticket Boarding Scanner */}

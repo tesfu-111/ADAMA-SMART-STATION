@@ -1509,6 +1509,4 @@ const HELP_TRANSLATIONS_BASE: Record<'en' | 'om' | 'am', HelpBundle> = {
 
 export const HELP_TRANSLATIONS: Record<LanguageCode, HelpBundle> = {
   ...HELP_TRANSLATIONS_BASE,
-  ti: HELP_TRANSLATIONS_BASE.en,
-  wal: HELP_TRANSLATIONS_BASE.en,
 };

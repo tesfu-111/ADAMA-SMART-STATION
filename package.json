@@ -1,4 +1,17 @@
 {
+  "name": "adama-smart-station-workspace",
+  "private": true,
+  "workspaces": [
+    "adama-smart/backend",
+    "adama-smart/frontend"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=adama-smart/frontend",
+    "build:frontend": "npm run build --workspace=adama-smart/frontend",
+    "dev": "npm run build --workspace=adama-smart/frontend && npm run start --workspace=adama-smart/backend",
+    "start": "npm run start --workspace=adama-smart/backend",
+    "lint": "npm run lint --workspace=adama-smart/backend && npm run lint --workspace=adama-smart/frontend"
+  },
   "dependencies": {
     "pg": "^8.23.1"
   },

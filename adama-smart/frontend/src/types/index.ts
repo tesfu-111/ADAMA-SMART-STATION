@@ -8,7 +8,7 @@ export type UserRole =
   | 'traffic_police'
   | 'city_police';
 
-export type LanguageCode = 'en' | 'om' | 'am' | 'ti' | 'wal';
+export type LanguageCode = 'en' | 'om' | 'am';
 
 export type TripStatus =
   | 'Scheduled'
@@ -268,8 +268,6 @@ export interface VehicleGateLog {
   badgeCode: string;
   vehicleId: string;
   vehicleCode?: string;
-  vehicleType?: string;
-  vehicleLevel?: VehicleLevel;
   expectedPlate: string;
   companyId: string;
   companyName: string;
@@ -326,29 +324,6 @@ export interface GateSecurityAttempt {
 }
 
 export type VehicleLevel = 1 | 2 | 3;
-export type VehicleCategory = 'Minibus' | 'Bus';
-
-export interface LocalizedLabel {
-  en: string;
-  om: string;
-  am: string;
-}
-
-export type VehicleLevelNameMap = Record<VehicleLevel, LocalizedLabel>;
-
-export interface RouteAssignmentHistoryRecord {
-  id: string;
-  oldRouteId?: string;
-  oldRouteName: string;
-  newRouteId: string;
-  newRouteName: string;
-  reason: string;
-  effectiveDate: string;
-  changedById: string;
-  changedByName: string;
-  changedByRole: UserRole;
-  changedAt: string;
-}
 
 export interface Vehicle {
   id: string;
@@ -359,7 +334,7 @@ export interface Vehicle {
   qrPayload?: string;
   revokedQrTokens?: RevokedQrTokenRecord[];
   registrationNumber: string;
-  vehicleType: 'Minibus' | 'Bus' | 'Coach Bus' | 'Mid-Bus' | 'Express Coach';
+  vehicleType: 'Coach Bus' | 'Minibus' | 'Mid-Bus' | 'Express Coach';
   vehicleLevel?: VehicleLevel;
   companyId: string;
   capacity: number;
@@ -369,7 +344,6 @@ export interface Vehicle {
   destination?: string;
   assignedRouteId?: string;
   assignedRouteName?: string;
-  assignedRouteEffectiveDate?: string;
   insurancePolicy: string;
   insuranceExpiry: string;
   documentRef: string;
@@ -390,11 +364,6 @@ export interface Driver {
   licenseExpiry: string;
   companyId: string;
   assignedVehicleId?: string;
-  assignedRouteId?: string;
-  assignedRouteName?: string;
-  assignedRouteEffectiveDate?: string;
-  routeNoticePending?: boolean;
-  routeHistory?: RouteAssignmentHistoryRecord[];
   verificationStatus: VerificationStatus;
   badgeCode?: string;
   badgeQrPayload?: string;
@@ -578,7 +547,6 @@ export interface ExitFeeRule {
   label: string;
   scope: 'vehicle_type' | 'route' | 'default';
   vehicleType?: string;
-  vehicleLevel?: VehicleLevel;
   routeId?: string;
   routeName?: string;
   feeEtb: number;
@@ -637,7 +605,6 @@ export interface ExitTicket {
   vehicleId: string;
   plate: string;
   vehicleType: string;
-  vehicleLevel?: VehicleLevel;
   driverId: string;
   driverName: string;
   companyId: string;
@@ -681,7 +648,6 @@ export interface ExitTicketVerificationResult {
     ticketNumber: string;
     plate: string;
     vehicleType: string;
-    vehicleLevel?: VehicleLevel;
     driverName: string;
     companyName: string;
     stationName: string;
@@ -961,7 +927,6 @@ export interface StationSettings {
   managingAgencyName?: string;
   managingAgencyNameOm?: string;
   managingAgencyNameAm?: string;
-  vehicleLevelNames?: VehicleLevelNameMap;
   tagline: string;
   openingHours: string;
   emergencyDeskPhone: string;

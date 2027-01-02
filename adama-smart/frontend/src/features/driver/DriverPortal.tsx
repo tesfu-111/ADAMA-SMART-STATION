@@ -471,10 +471,7 @@ export const DriverPortal: React.FC<DriverPortalProps> = ({
           </div>
           <p className="text-xs text-slate-600">
             {workspace.vehicle?.vehicleCode ? `${workspace.vehicle.vehicleCode} · ` : ''}
-            {workspace.vehicle
-              ? `${formatVehicleTypeAndLevel(workspace.vehicle.vehicleType, workspace.vehicle.vehicleLevel)} · `
-              : ''}
-            {workspace.driver.assignedRouteName || workspace.vehicle?.assignedRouteName || 'Unassigned Route'} · {workspace.vehicle?.capacity} seats
+            {workspace.vehicle?.assignedRouteName || 'Unassigned Route'} · {workspace.vehicle?.capacity} seats
           </p>
         </Card>
 
@@ -521,7 +518,10 @@ export const DriverPortal: React.FC<DriverPortalProps> = ({
                       <>
                         {' · '}
                         <span className="font-semibold text-[#065F46]">
-                          {formatVehicleTypeAndLevel(workspace.vehicle.vehicleType, workspace.vehicle.vehicleLevel)}
+                          {workspace.vehicle.vehicleType}
+                          {workspace.vehicle.vehicleType === 'Minibus' && workspace.vehicle.vehicleLevel
+                            ? ` Level ${workspace.vehicle.vehicleLevel}`
+                            : ''}
                         </span>
                       </>
                     )}

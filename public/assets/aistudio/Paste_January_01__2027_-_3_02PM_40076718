@@ -1,0 +1,842 @@
+│ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 72 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminDashboard.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+    at aggregateBindingErrorsIntoJsError (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/rolldown/dist/shared/error-CU4ae_tH.mjs:142:18)
+    at unwrapBindingResult (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/rolldown/dist/shared/error-CU4ae_tH.mjs:110:128)
+    at scan (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/rolldown/dist/experimental-index.mjs:190:3)
+    at async Object.build (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:30276:3)
+    at async scan (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:30215:4)
+    at async file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:37352:15
+3:01:29 PM [vite] (client) Pre-transform error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/finance/AdminExitFeeManager.tsx:3:1 ]
+    │
+  3 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 19 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 23 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminExitFeeManager.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
+3:01:29 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/admin/AdminDashboard.tsx:60:1 ]
+    │
+ 60 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/admin/AdminDashboard.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 62 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 72 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminDashboard.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/admin/AdminDashboard.tsx
+      at transformWithOxc (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18371:19)
+      at TransformPluginContext.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18451:26)
+      at TransformPluginContext.<anonymous> (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:35582:27)
+      at EnvironmentPluginContainer.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:19894:51)
+      at async loadAndTransform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25033:26)
+3:01:29 PM [vite] (client) Pre-transform error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/admin/AdminDashboard.tsx:60:1 ]
+    │
+ 60 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/admin/AdminDashboard.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 62 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 72 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminDashboard.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/admin/AdminDashboard.tsx
+3:01:29 PM [vite] (client) Pre-transform error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/admin/ControlCenterDashboard.tsx:59:1 ]
+    │
+ 59 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/admin/ControlCenterDashboard.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 63 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 73 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/ControlCenterDashboard.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/admin/ControlCenterDashboard.tsx
+3:01:29 PM [vite] (client) Pre-transform error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/driver/DriverPortal.tsx:28:1 ]
+    │
+ 28 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/driver/DriverPortal.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 31 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 35 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/DriverPortal.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/driver/DriverPortal.tsx
+3:01:29 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/finance/AdminExitFeeManager.tsx:3:1 ]
+    │
+  3 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 19 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 23 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminExitFeeManager.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
+      at transformWithOxc (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18371:19)
+      at TransformPluginContext.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18451:26)
+      at TransformPluginContext.<anonymous> (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:35582:27)
+      at EnvironmentPluginContainer.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:19894:51)
+      at async loadAndTransform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25033:26)
+      at async viteTransformMiddleware (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25256:20)
+3:01:29 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/driver/DriverPortal.tsx:28:1 ]
+    │
+ 28 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/driver/DriverPortal.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 31 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 35 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/DriverPortal.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/driver/DriverPortal.tsx
+      at transformWithOxc (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18371:19)
+      at TransformPluginContext.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18451:26)
+      at TransformPluginContext.<anonymous> (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:35582:27)
+      at EnvironmentPluginContainer.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:19894:51)
+      at async loadAndTransform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25033:26)
+      at async viteTransformMiddleware (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25256:20)
+3:01:29 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/admin/ControlCenterDashboard.tsx:59:1 ]
+    │
+ 59 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/admin/ControlCenterDashboard.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 63 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 73 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/ControlCenterDashboard.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/admin/ControlCenterDashboard.tsx
+      at transformWithOxc (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18371:19)
+      at TransformPluginContext.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18451:26)
+      at TransformPluginContext.<anonymous> (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:35582:27)
+      at EnvironmentPluginContainer.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:19894:51)
+      at async loadAndTransform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25033:26)
+      at async viteTransformMiddleware (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25256:20)
+3:01:30 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/finance/AdminExitFeeManager.tsx:3:1 ]
+    │
+  3 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 19 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 23 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminExitFeeManager.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
+      at transformWithOxc (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18371:19)
+      at TransformPluginContext.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18451:26)
+      at TransformPluginContext.<anonymous> (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:35582:27)
+      at EnvironmentPluginContainer.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:19894:51)
+      at async loadAndTransform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25033:26)
+      at async viteTransformMiddleware (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25256:20)
+3:01:30 PM [vite] (client) dependencies optimized: @vis.gl/react-google-maps, jsqr, lucide-react, motion/react, qrcode, react-dom/client, recharts, tailwind-merge, workbox-window
+3:01:30 PM [vite] (client) optimized dependencies changed. reloading
+3:01:30 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/driver/DriverPortal.tsx:28:1 ]
+    │
+ 28 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/driver/DriverPortal.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 31 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 35 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/DriverPortal.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/driver/DriverPortal.tsx
+      at transformWithOxc (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18371:19)
+      at TransformPluginContext.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18451:26)
+      at TransformPluginContext.<anonymous> (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:35582:27)
+      at EnvironmentPluginContainer.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:19894:51)
+      at async loadAndTransform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25033:26)
+      at async viteTransformMiddleware (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25256:20)
+3:01:30 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/admin/ControlCenterDashboard.tsx:59:1 ]
+    │
+ 59 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/admin/ControlCenterDashboard.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 63 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 73 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/ControlCenterDashboard.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/admin/ControlCenterDashboard.tsx
+      at transformWithOxc (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18371:19)
+      at TransformPluginContext.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18451:26)
+      at TransformPluginContext.<anonymous> (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:35582:27)
+      at EnvironmentPluginContainer.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:19894:51)
+      at async loadAndTransform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25033:26)
+      at async viteTransformMiddleware (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25256:20)
+3:01:31 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/admin/AdminDashboard.tsx:60:1 ]
+    │
+ 60 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/admin/AdminDashboard.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 62 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 72 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminDashboard.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/admin/AdminDashboard.tsx
+      at transformWithOxc (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18371:19)
+      at TransformPluginContext.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18451:26)
+      at TransformPluginContext.<anonymous> (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:35582:27)
+      at EnvironmentPluginContainer.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:19894:51)
+      at async loadAndTransform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25033:26)
+3:01:31 PM [vite] (client) Pre-transform error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/admin/AdminDashboard.tsx:60:1 ]
+    │
+ 60 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/admin/AdminDashboard.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 62 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 72 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminDashboard.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/admin/AdminDashboard.tsx
+3:01:31 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/finance/AdminExitFeeManager.tsx:3:1 ]
+    │
+  3 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 19 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 23 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminExitFeeManager.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
+      at transformWithOxc (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18371:19)
+      at TransformPluginContext.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18451:26)
+      at TransformPluginContext.<anonymous> (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:35582:27)
+      at EnvironmentPluginContainer.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:19894:51)
+      at async loadAndTransform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25033:26)
+3:01:31 PM [vite] (client) Pre-transform error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/finance/AdminExitFeeManager.tsx:3:1 ]
+    │
+  3 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 19 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 23 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminExitFeeManager.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
+3:01:31 PM [vite] (client) Pre-transform error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/driver/DriverPortal.tsx:28:1 ]
+    │
+ 28 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/driver/DriverPortal.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 31 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 35 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/DriverPortal.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/driver/DriverPortal.tsx
+3:01:31 PM [vite] (client) Pre-transform error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/admin/ControlCenterDashboard.tsx:59:1 ]
+    │
+ 59 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/admin/ControlCenterDashboard.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 63 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 73 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/ControlCenterDashboard.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/admin/ControlCenterDashboard.tsx
+3:01:31 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/admin/ControlCenterDashboard.tsx:59:1 ]
+    │
+ 59 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/admin/ControlCenterDashboard.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 63 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 73 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/ControlCenterDashboard.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/admin/ControlCenterDashboard.tsx
+      at transformWithOxc (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18371:19)
+      at TransformPluginContext.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18451:26)
+      at TransformPluginContext.<anonymous> (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:35582:27)
+      at EnvironmentPluginContainer.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:19894:51)
+      at async loadAndTransform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25033:26)
+      at async viteTransformMiddleware (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25256:20)
+3:01:31 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/driver/DriverPortal.tsx:28:1 ]
+    │
+ 28 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/driver/DriverPortal.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 31 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 35 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/DriverPortal.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/driver/DriverPortal.tsx
+      at transformWithOxc (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18371:19)
+      at TransformPluginContext.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18451:26)
+      at TransformPluginContext.<anonymous> (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:35582:27)
+      at EnvironmentPluginContainer.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:19894:51)
+      at async loadAndTransform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25033:26)
+      at async viteTransformMiddleware (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25256:20)
+
+PWA v2.0.0
+mode      generateSW
+precache  1 entries (0.00 KiB)
+files generated
+  dev-dist/sw.js
+  dev-dist/workbox-ad62a015.js
+warnings
+  One of the glob patterns doesn't match any files. Please remove or fix the following: {
+  "globDirectory": "C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/dev-dist",
+  "globPattern": "**/*.{js,css,html,ico,svg,woff,woff2}",
+  "globIgnores": [
+    "**/assets/media/**",
+    "sw.js",
+    "workbox-*.js"
+  ]
+}
+  One of the glob patterns doesn't match any files. Please remove or fix the following: {
+  "globDirectory": "C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/dev-dist",
+  "globPattern": "pwa-*.png",
+  "globIgnores": [
+    "**/assets/media/**",
+    "sw.js",
+    "workbox-*.js"
+  ]
+}
+  One of the glob patterns doesn't match any files. Please remove or fix the following: {
+  "globDirectory": "C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/dev-dist",
+  "globPattern": "apple-touch-icon.png",
+  "globIgnores": [
+    "**/assets/media/**",
+    "sw.js",
+    "workbox-*.js"
+  ]
+}
+
+3:01:36 PM [vite] (client) hmr update /src/index.css
+3:01:36 PM [vite] (client) hmr update /src/index.css (x2)
+3:01:36 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/admin/AdminDashboard.tsx:60:1 ]
+    │
+ 60 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/admin/AdminDashboard.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 62 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 72 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminDashboard.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/admin/AdminDashboard.tsx
+      at transformWithOxc (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18371:19)
+      at TransformPluginContext.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18451:26)
+      at TransformPluginContext.<anonymous> (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:35582:27)
+      at EnvironmentPluginContainer.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:19894:51)
+      at async loadAndTransform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25033:26)
+      at async viteTransformMiddleware (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25256:20)
+3:01:36 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/finance/AdminExitFeeManager.tsx:3:1 ]
+    │
+  3 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 19 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 23 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminExitFeeManager.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
+      at transformWithOxc (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18371:19)
+      at TransformPluginContext.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18451:26)
+      at TransformPluginContext.<anonymous> (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:35582:27)
+      at EnvironmentPluginContainer.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:19894:51)
+      at async loadAndTransform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25033:26)
+      at async viteTransformMiddleware (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25256:20)
+3:01:36 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/admin/ControlCenterDashboard.tsx:59:1 ]
+    │
+ 59 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/admin/ControlCenterDashboard.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 63 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 73 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/ControlCenterDashboard.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/admin/ControlCenterDashboard.tsx
+      at transformWithOxc (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18371:19)
+      at TransformPluginContext.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18451:26)
+      at TransformPluginContext.<anonymous> (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:35582:27)
+      at EnvironmentPluginContainer.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:19894:51)
+      at async loadAndTransform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25033:26)
+      at async viteTransformMiddleware (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25256:20)
+3:01:36 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/driver/DriverPortal.tsx:28:1 ]
+    │
+ 28 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/driver/DriverPortal.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 31 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 35 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/DriverPortal.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/driver/DriverPortal.tsx
+      at transformWithOxc (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18371:19)
+      at TransformPluginContext.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18451:26)
+      at TransformPluginContext.<anonymous> (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:35582:27)
+      at EnvironmentPluginContainer.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:19894:51)
+      at async loadAndTransform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25033:26)
+      at async viteTransformMiddleware (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25256:20)
+3:01:38 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/finance/AdminExitFeeManager.tsx:3:1 ]
+    │
+  3 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 19 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 23 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/AdminExitFeeManager.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/finance/AdminExitFeeManager.tsx
+      at transformWithOxc (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18371:19)
+      at TransformPluginContext.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18451:26)
+      at TransformPluginContext.<anonymous> (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:35582:27)
+      at EnvironmentPluginContainer.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:19894:51)
+      at async loadAndTransform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25033:26)
+      at async viteTransformMiddleware (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25256:20)
+3:01:38 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/admin/ControlCenterDashboard.tsx:59:1 ]
+    │
+ 59 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/admin/ControlCenterDashboard.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 63 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 73 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/ControlCenterDashboard.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/admin/ControlCenterDashboard.tsx
+      at transformWithOxc (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18371:19)
+      at TransformPluginContext.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18451:26)
+      at TransformPluginContext.<anonymous> (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:35582:27)
+      at EnvironmentPluginContainer.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:19894:51)
+      at async loadAndTransform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25033:26)
+      at async viteTransformMiddleware (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25256:20)
+3:01:38 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Encountered diff marker
+    ╭─[ src/features/driver/DriverPortal.tsx:28:1 ]
+    │
+ 28 │ <<<<<<< Updated upstream:adama-smart/frontend/src/features/driver/DriverPortal.tsx
+    │ ───┬───  
+    │    ╰───── between this marker and `=======` is the code that we're merging into
+    │ 
+ 31 │ =======
+    │ ───┬───  
+    │    ╰───── between this marker and `>>>>>>>` is the incoming code
+    │ 
+ 35 │ >>>>>>> Stashed changes:adama-smart/frontend/src/components/DriverPortal.tsx
+    │ ───┬───  
+    │    ╰───── this marker concludes the conflict region
+    │ 
+    │ Help: Conflict markers indicate that a merge was started but could not be completed due to merge conflicts.
+    │       To resolve a conflict, keep only the code you want and then delete the lines containing conflict markers.
+    │       If you're having merge conflicts after pulling new code, the top section is the code you already had and the bottom section is the remote code.
+    │       If you're in the middle of a rebase, the top section is the code being rebased onto and the bottom section is the code coming from the current commit being rebased.
+    │       If you have nested conflicts, resolve the outermost conflict first.
+────╯
+
+  Plugin: vite:oxc
+  File: C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/src/features/driver/DriverPortal.tsx
+      at transformWithOxc (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18371:19)
+      at TransformPluginContext.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:18451:26)
+      at TransformPluginContext.<anonymous> (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:35582:27)
+      at EnvironmentPluginContainer.transform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:19894:51)
+      at async loadAndTransform (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25033:26)
+      at async viteTransformMiddleware (file:///C:/Users/User/Desktop/HU/adama-smart-clean/adama-smart/frontend/node_modules/vite/dist/node/chunks/node.js:25256:20)

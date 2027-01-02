@@ -90,7 +90,7 @@ const DIR_COPY_BASE: Record<
   },
 };
 
-const DIR_COPY: Record<LanguageCode, (typeof DIR_COPY_BASE)['en']> = {
+const DIR_COPY: Partial<Record<LanguageCode, (typeof DIR_COPY_BASE)['en']>> = {
   ...DIR_COPY_BASE,
 };
 
@@ -115,7 +115,7 @@ export const ChooseCityDirectory: React.FC<ChooseCityDirectoryProps> = ({
   onGoToStation,
   onCheckDepartures,
 }) => {
-  const copy = DIR_COPY[language] || DIR_COPY.en;
+  const copy = DIR_COPY[language] || DIR_COPY_BASE.en;
   const safeVisitOromiaUrl = useMemo(() => {
     const raw = (oromiaTourismUrl || '').trim();
     if (!raw) return null;
