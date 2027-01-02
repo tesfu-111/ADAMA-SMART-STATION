@@ -30,14 +30,14 @@ import {
   X,
 } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
-import { apiUrl } from '../lib/api';
+import { apiUrl } from '../../lib/api';
 import type {
   CityPhoto,
   CityPlaceCategory,
   CityPlaceItem,
   CityRecord,
   LanguageCode,
-} from '../types';
+} from '../../types';
 
 interface CityInfoCopy {
   backToCities: string;
